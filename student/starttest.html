@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Start Test</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+        }
+        .card {
+            background: #fff;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        h1 { color: #1a2b4a; margin-bottom: 20px; }
+        .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary { background: #48bb78; color: #fff; }
+        .btn-primary:hover { background: #38a169; }
+        .btn-primary:disabled { background: #a0aec0; cursor: not-allowed; }
+        .btn-secondary { background: #e2e8f0; color: #1a2b4a; margin-top: 10px; }
+        .btn-secondary:hover { background: #cbd5e0; }
+        .btn-refresh {
+            background: #edf2f7;
+            color: #2d3748;
+            padding: 6px 16px;
+            font-size: 14px;
+            border-radius: 30px;
+            border: 1px solid #cbd5e0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-refresh:hover { background: #e2e8f0; }
+        .error { color: #e53e3e; margin: 15px 0; }
+        .info { color: #4a5568; margin: 15px 0; }
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .auto-refresh-timer {
+            font-size: 14px;
+            color: #718096;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>📝 Start Your Test</h1>
+
+        <div class="status-row">
+            <p class="info" id="statusMsg" style="margin:0;">Checking authentication...</p>
+            <button class="btn-refresh" id="refreshStatusBtn">🔄 Refresh</button>
+        </div>
+
+        <div class="auto-refresh-timer" id="refreshTimer">Auto-refresh in 30s</div>
+
+        <button id="startBtn" class="btn btn-primary" disabled>Start Test</button>
+        <br>
+        <a href="/"><button class="btn btn-secondary">← Back to Home</button></a>
+        <div id="errorMsg" class="error"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = {
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            };
+            if (options.body) config.body = JSON.stringify(options.body);
+            const res = await fetch(url, config);
+            const data = await res.json();
+            return { res, data };
+        }
+
+        const statusMsg = document.getElementById('statusMsg');
+        const startBtn = document.getElementById('startBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const refreshBtn = document.getElementById('refreshStatusBtn');
+        const refreshTimer = document.getElementById('refreshTimer');
+
+        let autoRefreshInterval = null;
+        let countdown = 30;
+
+        async function checkStatus() {
+            // Reset countdown for display
+            countdown = 30;
+            updateTimerDisplay();
+
+            errorMsg.textContent = '';
+            statusMsg.textContent = 'Checking...';
+            startBtn.disabled = true;
+
+            try {
+                const { res, data } = await apiCall('/check-status', { method: 'GET' });
+                console.log(data);
+                if (!res.ok) {
+                    statusMsg.textContent = 'Please log in to take the test.';
+                    startBtn.disabled = true;
+                    return;
+                }
+                if (!data.success) {
+                    statusMsg.textContent = data.message || 'Cannot start test.';
+                    startBtn.disabled = true;
+                    return;
+                }
+                if (data.alreadySubmitted) {
+                    statusMsg.textContent = 'You have already submitted this test.';
+                    startBtn.disabled = true;
+                    return;
+                }
+                if (data.expired) {
+                    statusMsg.textContent = 'Your test time has expired.';
+                    startBtn.disabled = true;
+                    return;
+                }
+
+                statusMsg.textContent = '✅ You are ready to start the test.';
+                startBtn.disabled = false;
+
+            } catch (err) {
+                statusMsg.textContent = 'Error checking status.';
+                console.error(err);
+            }
+        }
+
+        function updateTimerDisplay() {
+            refreshTimer.textContent = `Auto-refresh in ${countdown}s`;
+        }
+
+        function startAutoRefresh() {
+            // Clear any existing interval
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+
+            // Countdown every second
+            autoRefreshInterval = setInterval(() => {
+                countdown--;
+                if (countdown <= 0) {
+                    countdown = 30;
+                    checkStatus(); // auto-refresh
+                }
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        // Refresh button – resets countdown and checks immediately
+        refreshBtn.addEventListener('click', () => {
+            countdown = 30;
+            updateTimerDisplay();
+            checkStatus();
+        });
+
+        // Start button
+        startBtn.addEventListener('click', async () => {
+            startBtn.disabled = true;
+            startBtn.textContent = 'Starting...';
+            errorMsg.textContent = '';
+            try {
+                const { res, data } = await apiCall('/starttest', { method: 'GET' });
+                if (!res.ok) {
+                    errorMsg.textContent = data.message || 'Failed to start test.';
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'Start Test';
+                    return;
+                }
+                sessionStorage.setItem('testData', JSON.stringify(data));
+                window.location.href = '/test';
+            } catch (err) {
+                errorMsg.textContent = 'Network error.';
+                startBtn.disabled = false;
+                startBtn.textContent = 'Start Test';
+                console.error(err);
+            }
+        });
+
+        // Initial check and start auto-refresh
+        checkStatus();
+        startAutoRefresh();
+    </script>
+</body>
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Start Test</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+        }
+        .card {
+            background: #fff;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        h1 { color: #1a2b4a; margin-bottom: 20px; }
+        .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary { background: #48bb78; color: #fff; }
+        .btn-primary:hover { background: #38a169; }
+        .btn-secondary { background: #e2e8f0; color: #1a2b4a; margin-top: 10px; }
+        .btn-secondary:hover { background: #cbd5e0; }
+        .btn-refresh {
+            background: #edf2f7;
+            color: #2d3748;
+            padding: 6px 16px;
+            font-size: 14px;
+            border-radius: 30px;
+            border: 1px solid #cbd5e0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-refresh:hover {
+            background: #e2e8f0;
+        }
+        .error { color: #e53e3e; margin: 15px 0; }
+        .info { color: #4a5568; margin: 15px 0; }
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>📝 Start Your Test</h1>
+
+        <div class="status-row">
+            <p class="info" id="statusMsg" style="margin:0;">Checking authentication...</p>
+            <button class="btn-refresh" id="refreshStatusBtn">🔄 Refresh</button>
+        </div>
+
+        <button id="startBtn" class="btn btn-primary" disabled>Start Test</button>
+        <br>
+        <a href="/"><button class="btn btn-secondary">← Back to Home</button></a>
+        <div id="errorMsg" class="error"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = {
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            };
+            if (options.body) config.body = JSON.stringify(options.body);
+            const res = await fetch(url, config);
+            const data = await res.json();
+            return { res, data };
+        }
+
+        const statusMsg = document.getElementById('statusMsg');
+        const startBtn = document.getElementById('startBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const refreshBtn = document.getElementById('refreshStatusBtn');
+
+        async function checkStatus() {
+            // Clear any previous error
+            errorMsg.textContent = '';
+            statusMsg.textContent = 'Checking...';
+            startBtn.disabled = true;
+
+            try {
+                const { res, data } = await apiCall('/check-status', { method: 'GET' });
+                console.log(data);
+                if (!res.ok) {
+                    statusMsg.textContent = 'Please log in to take the test.';
+                    startBtn.disabled = true;
+                    return;
+                }
+                if (!data.success) {
+                    statusMsg.textContent = data.message || 'Cannot start test.';
+                    startBtn.disabled = true;
+                    return;
+                }
+                if (data.alreadySubmitted) {
+                    statusMsg.textContent = 'You have already submitted this test.';
+                    startBtn.disabled = true;
+                    return;
+                }
+                if (data.expired) {
+                    statusMsg.textContent = 'Your test time has expired.';
+                    startBtn.disabled = true;
+                    return;
+                }
+
+                statusMsg.textContent = 'You are ready to start the test.';
+                startBtn.disabled = false;
+
+            } catch (err) {
+                statusMsg.textContent = 'Error checking status.';
+                console.error(err);
+            }
+        }
+
+        // Refresh button – re‑runs the status check
+        refreshBtn.addEventListener('click', checkStatus);
+
+        // Start button
+        startBtn.addEventListener('click', async () => {
+            startBtn.disabled = true;
+            startBtn.textContent = 'Starting...';
+            errorMsg.textContent = '';
+            try {
+                const { res, data } = await apiCall('/starttest', { method: 'GET' });
+                if (!res.ok) {
+                    errorMsg.textContent = data.message || 'Failed to start test.';
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'Start Test';
+                    return;
+                }
+                sessionStorage.setItem('testData', JSON.stringify(data));
+                window.location.href = '/test';
+            } catch (err) {
+                errorMsg.textContent = 'Network error.';
+                startBtn.disabled = false;
+                startBtn.textContent = 'Start Test';
+                console.error(err);
+            }
+        });
+
+        // Initial check
+        checkStatus();
+    </script>
+</body>
+</html> -->

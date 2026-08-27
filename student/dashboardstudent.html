@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+        .side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 240px;
+            height: 100vh;
+            background: #1a2b4a;
+            color: #fff;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            overflow-y: auto;
+        }
+        .side-nav h2 {
+            font-size: 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 12px;
+        }
+        .side-nav a {
+            color: #cbd5e0;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            transition: background 0.2s, color 0.2s;
+            font-weight: 500;
+            display: block;
+            cursor: pointer;
+        }
+        .side-nav a:hover {
+            background: #2d4a7a;
+            color: #fff;
+        }
+        .side-nav .logout-btn {
+            margin-top: auto;
+            background: #e53e3e;
+            text-align: center;
+            border-radius: 30px;
+            padding: 12px;
+            font-weight: 700;
+        }
+        .side-nav .logout-btn:hover {
+            background: #c53030;
+        }
+        .main-content {
+            margin-left: 240px;
+            padding: 40px;
+        }
+        .student-info {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 40px;
+            margin-bottom: 20px;
+        }
+        .student-info strong {
+            color: #4a5568;
+            margin-right: 6px;
+        }
+        .auto-refresh-timer {
+            background: #edf2f7;
+            border-radius: 30px;
+            padding: 6px 16px;
+            display: inline-block;
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+        .section {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        .section h3 {
+            margin-bottom: 16px;
+            color: #1a2b4a;
+        }
+        .result-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 0;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .mistake {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 8px 12px;
+            margin: 6px 0;
+            border-radius: 4px;
+        }
+        .mistake .wrong {
+            color: #e53e3e;
+        }
+        .mistake .correct {
+            color: #38a169;
+        }
+        .no-mistakes {
+            color: #38a169;
+            font-weight: 600;
+        }
+        .material-item {
+            display: inline-block;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin: 8px;
+        }
+        .material-item a {
+            margin-left: 10px;
+            color: #4f8cf7;
+            text-decoration: none;
+        }
+        .material-item a:hover {
+            text-decoration: underline;
+        }
+        .refresh-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .refresh-btn:hover {
+            background: #cbd5e0;
+        }
+        @media (max-width: 768px) {
+            .side-nav {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 15px;
+            }
+            .side-nav h2 {
+                width: 100%;
+            }
+            .side-nav a {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+            .side-nav .logout-btn {
+                margin-top: 0;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="side-nav">
+        <h2>📘 Dashboard</h2>
+        <a href="#" id="resultLink">📊 My Results</a>
+        <a href="#" id="studyLink">📚 Study Material</a>
+        <a href="#" id="studentleaderboard">📉 Leaderboard (Soon)</a>
+        <a href="/">🏠 Back to Home</a>
+        <a href="#" id="logoutBtn" class="logout-btn">🚪 Logout</a>
+    </div>
+
+    <div class="main-content">
+        <!-- Auto-refresh timer -->
+        <div class="auto-refresh-timer" id="refreshTimer">🔄 Auto-refresh in 30s</div>
+
+        <div class="student-info" id="studentInfo"></div>
+
+        <div id="resultSection" class="section">
+            <h3>📊 Your Results <button class="refresh-btn" onclick="manualRefresh('result')">🔄 Refresh</button></h3>
+            <div id="resultContent">Loading...</div>
+        </div>
+
+        <div id="studySection" class="section" style="display:none;">
+            <h3>📚 Study Material <button class="refresh-btn" onclick="manualRefresh('study')">🔄 Refresh</button></h3>
+            <div id="studentStudyMaterials">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = {
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            };
+            if (options.body) config.body = JSON.stringify(options.body);
+            const res = await fetch(url, config);
+            const data = await res.json();
+            return { res, data };
+        }
+
+        // ---------- Student Info ----------
+        async function loadStudentInfo() {
+            try {
+                const { data } = await apiCall('/sdetail', { method: 'GET' });
+                const s = data.sdetail;
+                document.getElementById('studentInfo').innerHTML = `
+                    <div><strong>Name:</strong> ${s.Name}</div>
+                    <div><strong>Class:</strong> ${s.Class}</div>
+                    <div><strong>Section:</strong> ${s.Sec}</div>
+                    <div><strong>Roll No:</strong> ${s.Roll_no}</div>
+                    <div><strong>Adm No:</strong> ${s.Adm_no}</div>
+                `;
+            } catch (e) { console.error(e); }
+        }
+
+        // ---------- Result ----------
+        async function loadResult() {
+            const container = document.getElementById('resultContent');
+            try {
+                const { res, data } = await apiCall('/studentresult', { method: 'GET' });
+                if (!res.ok) {
+                    container.innerHTML = `<p>${data.message || 'No result available yet.'}</p>`;
+                    return;
+                }
+                const r = data.result;
+                let html = '';
+                if (r.mistakes && r.mistakes.length > 0) {
+                    html += `<p><strong>Score:</strong> ${r.score} / ${r.totalQuestions} (${r.percentage}%)</p>`;
+                    html += `<p><strong>Mistakes (${r.mistakes.length}):</strong></p>`;
+                    r.mistakes.forEach(m => {
+                        html += `
+                            <div class="mistake">
+                                <strong>${m.question}</strong><br>
+                                Your answer: <span class="wrong">${m.yourAnswer}</span><br>
+                                Correct answer: <span class="correct">${m.correctAnswer}</span>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html = `<p class="no-mistakes">🎉 No mistakes! Perfect score.</p>`;
+                    html += `<p><strong>Score:</strong> ${r.score} / ${r.totalQuestions} (${r.percentage}%)</p>`;
+                }
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = '<p>Error loading result.</p>';
+            }
+        }
+
+        // ---------- Study Material ----------
+        async function loadStudyMaterials() {
+            const container = document.getElementById('studentStudyMaterials');
+            try {
+                const { res, data } = await apiCall('/student/study-material', { method: 'GET' });
+                if (!res.ok || !data.success) {
+                    container.innerHTML = '<p>No study materials available.</p>';
+                    return;
+                }
+                if (data.materials.length === 0) {
+                    container.innerHTML = '<p>No study materials uploaded for your class.</p>';
+                    return;
+                }
+                container.innerHTML = data.materials.map(m => `
+                    <div class="material-item">
+                        <strong>${m.fileName}</strong>
+                        <a href="${m.fileUrl}" target="_blank">View</a>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<p>Error loading study materials.</p>';
+            }
+        }
+
+        // ---------- Auto‑refresh logic ----------
+        let countdown = 30;
+        const timerDisplay = document.getElementById('refreshTimer');
+        let autoRefreshInterval = null;
+
+        function updateTimerDisplay() {
+            timerDisplay.textContent = `🔄 Auto-refresh in ${countdown}s`;
+        }
+
+        function autoRefresh() {
+            // Reset countdown
+            countdown = 30;
+            updateTimerDisplay();
+
+            // Reload student info
+            loadStudentInfo();
+
+            // Reload visible section
+            const resultSection = document.getElementById('resultSection');
+            const studySection = document.getElementById('studySection');
+            if (resultSection.style.display !== 'none') {
+                loadResult();
+            } else if (studySection.style.display !== 'none') {
+                loadStudyMaterials();
+            }
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            countdown = 30;
+            updateTimerDisplay();
+            autoRefreshInterval = setInterval(() => {
+                countdown--;
+                if (countdown <= 0) {
+                    autoRefresh();
+                } else {
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        // Manual refresh (called by refresh buttons)
+        function manualRefresh(section) {
+            // Reset timer
+            countdown = 30;
+            updateTimerDisplay();
+            if (section === 'result') loadResult();
+            else if (section === 'study') loadStudyMaterials();
+            // Also refresh student info
+            loadStudentInfo();
+        }
+
+        // ---------- Navigation ----------
+        document.getElementById('resultLink').addEventListener('click', () => {
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('studySection').style.display = 'none';
+            loadResult();
+        });
+        document.getElementById('studyLink').addEventListener('click', () => {
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('studySection').style.display = 'block';
+            loadStudyMaterials();
+        });
+        document.getElementById('studentleaderboard').addEventListener('click', () => {
+            window.location.href = '/studentleaderboard';
+        });
+
+        // ---------- Logout ----------
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await apiCall('/studentauth/logout', { method: 'POST' }).catch(() => {});
+            window.location.href = '/';
+        });
+
+        // ---------- Init ----------
+        loadStudentInfo();
+        loadResult(); // default view
+        startAutoRefresh();
+    </script>
+</body>
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+        .side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 240px;
+            height: 100vh;
+            background: #1a2b4a;
+            color: #fff;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            overflow-y: auto;
+        }
+        .side-nav h2 {
+            font-size: 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 12px;
+        }
+        .side-nav a {
+            color: #cbd5e0;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            transition: background 0.2s, color 0.2s;
+            font-weight: 500;
+            display: block;
+            cursor: pointer;
+        }
+        .side-nav a:hover {
+            background: #2d4a7a;
+            color: #fff;
+        }
+        .side-nav .logout-btn {
+            margin-top: auto;
+            background: #e53e3e;
+            text-align: center;
+            border-radius: 30px;
+            padding: 12px;
+            font-weight: 700;
+        }
+        .side-nav .logout-btn:hover {
+            background: #c53030;
+        }
+        .main-content {
+            margin-left: 240px;
+            padding: 40px;
+        }
+        .student-info {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 40px;
+            margin-bottom: 30px;
+        }
+        .student-info strong {
+            color: #4a5568;
+            margin-right: 6px;
+        }
+        .section {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        .section h3 {
+            margin-bottom: 16px;
+            color: #1a2b4a;
+        }
+        .result-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 0;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .mistake {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 8px 12px;
+            margin: 6px 0;
+            border-radius: 4px;
+        }
+        .mistake .wrong {
+            color: #e53e3e;
+        }
+        .mistake .correct {
+            color: #38a169;
+        }
+        .no-mistakes {
+            color: #38a169;
+            font-weight: 600;
+        }
+        .material-item {
+            display: inline-block;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin: 8px;
+        }
+        .material-item a {
+            margin-left: 10px;
+            color: #4f8cf7;
+            text-decoration: none;
+        }
+        .material-item a:hover {
+            text-decoration: underline;
+        }
+        .refresh-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .refresh-btn:hover {
+            background: #cbd5e0;
+        }
+        @media (max-width: 768px) {
+            .side-nav {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 15px;
+            }
+            .side-nav h2 {
+                width: 100%;
+            }
+            .side-nav a {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+            .side-nav .logout-btn {
+                margin-top: 0;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="side-nav">
+        <h2>📘 Dashboard</h2>
+        <a href="#" id="resultLink">📊 My Results</a>
+        <a href="#" id="studyLink">📚 Study Material</a>
+        <a href="#" id="studentleaderboard">📉 Leaderboard (Soon)</a>
+        <a href="/">🏠 Back to Home</a>
+        <a href="#" id="logoutBtn" class="logout-btn">🚪 Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="student-info" id="studentInfo"></div>
+
+        <div id="resultSection" class="section">
+            <h3>📊 Your Results <button class="refresh-btn" onclick="loadResult()">🔄 Refresh</button></h3>
+            <div id="resultContent">Loading...</div>
+        </div>
+
+        <div id="studySection" class="section" style="display:none;">
+            <h3>📚 Study Material <button class="refresh-btn" onclick="loadStudyMaterials()">🔄 Refresh</button></h3>
+            <div id="studentStudyMaterials">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = {
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            };
+            if (options.body) config.body = JSON.stringify(options.body);
+            const res = await fetch(url, config);
+            const data = await res.json();
+            return { res, data };
+        }
+
+        // ---------- Student Info ----------
+        async function loadStudentInfo() {
+            try {
+                const { data } = await apiCall('/sdetail', { method: 'GET' });
+                const s = data.sdetail;
+                document.getElementById('studentInfo').innerHTML = `
+                    <div><strong>Name:</strong> ${s.Name}</div>
+                    <div><strong>Class:</strong> ${s.Class}</div>
+                    <div><strong>Section:</strong> ${s.Sec}</div>
+                    <div><strong>Roll No:</strong> ${s.Roll_no}</div>
+                    <div><strong>Adm No:</strong> ${s.Adm_no}</div>
+                `;
+            } catch (e) { console.error(e); }
+        }
+
+        // ---------- Result ----------
+        async function loadResult() {
+            const container = document.getElementById('resultContent');
+            try {
+                const { res, data } = await apiCall('/studentresult', { method: 'GET' });
+                if (!res.ok) {
+                    container.innerHTML = `<p>${data.message || 'No result available yet.'}</p>`;
+                    return;
+                }
+                const r = data.result;
+                let html = '';
+                if (r.mistakes && r.mistakes.length > 0) {
+                    html += `<p><strong>Score:</strong> ${r.score} / ${r.totalQuestions} (${r.percentage}%)</p>`;
+                    html += `<p><strong>Mistakes (${r.mistakes.length}):</strong></p>`;
+                    r.mistakes.forEach(m => {
+                        html += `
+                            <div class="mistake">
+                                <strong>${m.question}</strong><br>
+                                Your answer: <span class="wrong">${m.yourAnswer}</span><br>
+                                Correct answer: <span class="correct">${m.correctAnswer}</span>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html = `<p class="no-mistakes">🎉 No mistakes! Perfect score.</p>`;
+                    html += `<p><strong>Score:</strong> ${r.score} / ${r.totalQuestions} (${r.percentage}%)</p>`;
+                }
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = '<p>Error loading result.</p>';
+            }
+        }
+
+        // ---------- Study Material ----------
+        async function loadStudyMaterials() {
+            const container = document.getElementById('studentStudyMaterials');
+            try {
+                const { res, data } = await apiCall('/student/study-material', { method: 'GET' });
+                if (!res.ok || !data.success) {
+                    container.innerHTML = '<p>No study materials available.</p>';
+                    return;
+                }
+                if (data.materials.length === 0) {
+                    container.innerHTML = '<p>No study materials uploaded for your class.</p>';
+                    return;
+                }
+                container.innerHTML = data.materials.map(m => `
+                    <div class="material-item">
+                        <strong>${m.fileName}</strong>
+                        <a href="${m.fileUrl}" target="_blank">View</a>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<p>Error loading study materials.</p>';
+            }
+        }
+
+        // ---------- Navigation ----------
+        document.getElementById('resultLink').addEventListener('click', () => {
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('studySection').style.display = 'none';
+            loadResult();
+        });
+        document.getElementById('studyLink').addEventListener('click', () => {
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('studySection').style.display = 'block';
+            loadStudyMaterials();
+        });
+        document.getElementById('studentleaderboard').addEventListener('click', () => {
+            window.location.href = '/studentleaderboard';
+        });
+
+        // ---------- Logout ----------
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await apiCall('/studentauth/logout', { method: 'POST' }).catch(() => {});
+            window.location.href = '/';
+        });
+
+        // ---------- Init ----------
+        loadStudentInfo();
+        loadResult(); // default view
+    </script>
+</body>
+</html> -->

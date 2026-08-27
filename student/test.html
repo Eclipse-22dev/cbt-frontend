@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ===== STICKY HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #fff;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .timer {
+            background: #1a2b4a;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 20px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .student-details {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px 30px;
+            margin-bottom: 20px;
+        }
+
+        .student-details span {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .question-block {
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 12px;
+            margin: 10px 0;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: #fff;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: border 0.2s, background 0.2s;
+        }
+
+        .option:hover {
+            border-color: #4f8cf7;
+        }
+
+        .option.selected {
+            border-color: #4f8cf7;
+            background: #ebf4ff;
+        }
+
+        .option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #4f8cf7;
+            cursor: pointer;
+        }
+
+        .option label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: #48bb78;
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #38a169;
+        }
+
+        .submit-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: #e53e3e;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Test</h1>
+            <div class="timer" id="timerDisplay">⏱️ --:--</div>
+        </div>
+
+        <div class="student-details" id="studentDetails">
+            <!-- filled by JS -->
+        </div>
+
+        <form id="testForm">
+            <div id="questionsContainer"></div>
+            <button type="submit" class="submit-btn" id="submitBtn">Submit Test</button>
+            <div id="testError" class="error"></div>
+        </form>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = {
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            };
+            if (options.body) config.body = JSON.stringify(options.body);
+            const res = await fetch(url, config);
+            const data = await res.json();
+            return { res, data };
+        }
+
+        // =====================
+        // RETRIEVE & VALIDATE TEST DATA
+        // =====================
+        const testDataStr = sessionStorage.getItem('testData');
+        if (!testDataStr) {
+            alert('No test data found. Please start the test again.');
+            window.location.href = '/starttest';
+            throw new Error('No test data');
+        }
+        const testData = JSON.parse(testDataStr);
+        let questions = testData.questions || [];
+
+        // ✅ Filter out any invalid/null/undefined questions
+        if (!Array.isArray(questions) || questions.length === 0) {
+            alert('No questions found for this test. Please contact admin.');
+            window.location.href = '/starttest';
+            throw new Error('No questions');
+        }
+        questions = questions.filter(q => q && q._id);
+        if (questions.length === 0) {
+            alert('No valid questions found. Please contact admin.');
+            window.location.href = '/starttest';
+            throw new Error('No valid questions');
+        }
+        testData.questions = questions;
+
+        const { secondsLeft, totalQuestions, durationMinutes, attemptId } = testData;
+
+        // =====================
+        // STUDENT DETAILS
+        // =====================
+        async function loadStudentInfo() {
+            try {
+                const { data } = await apiCall('/sdetail', { method: 'GET' });
+                const s = data.sdetail;
+                document.getElementById('studentDetails').innerHTML = `
+                    <span>Name: ${s.Name}</span>
+                    <span>Class: ${s.Class}</span>
+                    <span>Roll No: ${s.Roll_no}</span>
+                    <span>Sec: ${s.Sec}</span>
+                    <span>Adm No: ${s.Adm_no}</span>
+                `;
+            } catch (e) { console.error(e); }
+        }
+        loadStudentInfo();
+
+        // =====================
+        // RENDER QUESTIONS
+        // =====================
+        const container = document.getElementById('questionsContainer');
+        questions.forEach((q, idx) => {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.dataset.questionId = q._id;
+
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.textContent = `${idx + 1}. ${q.question}`;
+            block.appendChild(qText);
+
+            if (q.photo) {
+                const img = document.createElement('img');
+                img.src = q.photo;
+                img.className = 'question-image';
+                img.alt = 'Question image';
+                block.appendChild(img);
+            }
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            q.options.forEach((opt, optIdx) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'option';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `q_${q._id}`;
+                radio.value = optIdx;
+                radio.id = `q_${q._id}_${optIdx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `q_${q._id}_${optIdx}`;
+                label.textContent = opt;
+
+                optDiv.appendChild(radio);
+                optDiv.appendChild(label);
+                optionsDiv.appendChild(optDiv);
+            });
+
+            block.appendChild(optionsDiv);
+            container.appendChild(block);
+        });
+
+        // =====================
+        // TIMER & AUTO-SUBMIT (with timeout & better feedback)
+        // =====================
+        let remainingTime = 0;
+        let timerLoop = null;
+        let isTimeUp = false;
+        let isSending = false;
+        let timerStarted = false;
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').textContent = `⏱️ ${formatTime(remainingTime)}`;
+        }
+
+        function stopTimerAndSubmit() {
+            if (isTimeUp) {
+                console.log('⏰ Auto-submit already triggered, ignoring duplicate.');
+                return;
+            }
+            console.log('⏰ Timer hit zero – auto-submitting...');
+            isTimeUp = true;
+            clearInterval(timerLoop);
+            document.getElementById('timerDisplay').textContent = '⏱️ 00:00';
+            document.getElementById('testError').textContent = '⏰ Time is up! Submitting automatically...';
+            document.querySelectorAll('input[type="radio"]').forEach(inp => inp.disabled = true);
+
+            // Trigger the submit event
+            document.getElementById('testForm').dispatchEvent(new Event('submit'));
+        }
+
+        function tick() {
+            remainingTime--;
+            if (remainingTime < 0) remainingTime = 0;
+            updateTimerDisplay();
+
+            if (remainingTime <= 0 && !isTimeUp) {
+                stopTimerAndSubmit();
+            }
+        }
+
+        function startTimer(initialSeconds) {
+            if (timerStarted) return;
+            timerStarted = true;
+            remainingTime = Math.max(0, Math.floor(initialSeconds));
+            console.log(`🕒 Timer started with ${remainingTime} seconds`);
+            updateTimerDisplay();
+            timerLoop = setInterval(tick, 1000);
+
+            // Sync with server every 5 seconds
+            setInterval(async () => {
+                try {
+                    const res = await fetch('/api/test-time', { credentials: 'include' });
+                    const data = await res.json();
+                    const serverSeconds = Math.floor(data.secondsLeft ?? 0);
+                    console.log(`🔄 Server sync: ${serverSeconds}s, client: ${remainingTime}s`);
+
+                    if (serverSeconds <= 0 && !isTimeUp) {
+                        remainingTime = 0;
+                        stopTimerAndSubmit();
+                    } else if (Math.abs(serverSeconds - remainingTime) > 2) {
+                        remainingTime = serverSeconds;
+                        updateTimerDisplay();
+                    }
+                } catch (e) {
+                    console.warn('⚠️ Server sync failed:', e);
+                }
+            }, 5000);
+        }
+
+        // =====================
+        // INIT: Ask backend for current time first
+        // =====================
+        (async function initTimer() {
+            try {
+                const res = await fetch('/api/test-time', { credentials: 'include' });
+                const data = await res.json();
+                const serverSeconds = Math.floor(data.secondsLeft ?? 0);
+                console.log(`📡 Initial server time: ${serverSeconds}s`);
+
+                if (serverSeconds <= 0) {
+                    updateTimerDisplay();
+                    stopTimerAndSubmit();
+                } else {
+                    startTimer(serverSeconds);
+                }
+            } catch (err) {
+                console.warn('⚠️ Could not reach server; using local fallback.', err);
+                const fallback = testData.secondsLeft || 0;
+                startTimer(fallback);
+            }
+        })();
+
+        // =====================
+        // SUBMIT HANDLER (with timeout & better UI)
+        // =====================
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            console.log('📤 Submit handler triggered');
+
+            if (isSending) {
+                console.log('⏳ Submission already in progress – ignoring duplicate.');
+                return;
+            }
+            isSending = true;
+
+            const submitBtn = document.getElementById('submitBtn');
+            const errorEl = document.getElementById('testError');
+
+            // Clear the "Time is up!" message now that we're actually submitting
+            errorEl.textContent = '⏳ Submitting your test... please wait.';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            // Collect answers
+            const answerMap = {};
+            document.querySelectorAll('.question-block').forEach(block => {
+                const qId = block.dataset.questionId;
+                const selected = block.querySelector('input[type="radio"]:checked');
+                answerMap[qId] = selected ? parseInt(selected.value) : -1;
+            });
+            const answers = Object.entries(answerMap).map(([qId, opt]) => ({ questionId: qId, selectedOption: opt }));
+            console.log(`📝 Collected ${answers.length} answers`);
+
+            // Create an AbortController for a 30‑second timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+            try {
+                console.log('🚀 Sending submission...');
+                const url = `${API_BASE}/submittest`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answers }),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    console.error('❌ Submission failed:', data.message);
+                    errorEl.textContent = data.message || 'Submission failed. Please try again.';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Test';
+                    isSending = false;
+                    return;
+                }
+
+                console.log('✅ Submission successful!', data);
+                sessionStorage.removeItem('testData');
+                window.location.href = '/';
+            } catch (err) {
+                clearTimeout(timeoutId);
+                console.error('❌ Submission error:', err);
+                if (err.name === 'AbortError') {
+                    errorEl.textContent = '⏱️ Submission took too long. Please check your network and try again.';
+                } else {
+                    errorEl.textContent = 'Network error. Please try again.';
+                }
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Test';
+                isSending = false;
+            }
+        });
+
+    </script>
+</body>
+
+</html>

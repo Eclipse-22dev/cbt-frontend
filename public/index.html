@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>test.com</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a2b4a;
+        }
+        .navbar .logo span {
+            color: #4f8cf7;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 600;
+            color: #2d3748;
+            padding: 8px 16px;
+            border-radius: 30px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #4f8cf7;
+            color: #fff;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .btn-glow {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border: none;
+            color: #fff;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(245, 87, 108, 0.5);
+            transition: box-shadow 0.3s, transform 0.2s;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 30px rgba(245, 87, 108, 0.8);
+            transform: scale(1.03);
+        }
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 20px;
+            min-height: calc(100vh - 70px);
+        }
+        .hero h1 {
+            font-size: 48px;
+            color: #1a2b4a;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            font-size: 20px;
+            color: #4a5568;
+            max-width: 600px;
+        }
+        @media (max-width: 768px) {
+            .navbar {
+                flex-wrap: wrap;
+                height: auto;
+                padding: 10px 1rem;
+            }
+            .nav-links {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                gap: 1rem;
+                flex-wrap: wrap;
+                margin-top: 8px;
+            }
+            .nav-right {
+                margin-left: auto;
+            }
+            .hero h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">test<span>.com</span></div>
+        <ul class="nav-links">
+            <li><a href="/" class="active">Home</a></li>
+            <li><a href="studentdashboard">Student</a></li>
+            <li><a href="live">Live</a></li>
+            <li><a href="starttest">Test</a></li>
+            <li><a href="admindashboard">Admin</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="studentauth"><button class="btn-glow">Login / Register</button></a>
+        </div>
+    </nav>
+    <div class="hero">
+        <h1>Welcome to test.com</h1>
+        <p>Your online examination platform. Take tests, track results, and improve.</p>
+    </div>
+</body>
+</html>

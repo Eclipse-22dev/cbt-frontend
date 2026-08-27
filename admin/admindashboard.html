@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+    <style>
+        /* ── reset & base ── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ── side nav ── */
+        .side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 240px;
+            height: 100vh;
+            background: #1a2b4a;
+            color: #fff;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .side-nav h2 {
+            font-size: 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 12px;
+        }
+
+        .side-nav a {
+            color: #cbd5e0;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            transition: background 0.2s, color 0.2s;
+            font-weight: 500;
+            display: block;
+            cursor: pointer;
+        }
+
+        .side-nav a:hover {
+            background: #2d4a7a;
+            color: #fff;
+        }
+
+        .side-nav .logout-btn {
+            margin-top: auto;
+            background: #e53e3e;
+            text-align: center;
+            border-radius: 30px;
+            padding: 12px;
+            font-weight: 700;
+        }
+
+        .side-nav .logout-btn:hover {
+            background: #c53030;
+        }
+
+        /* ── main ── */
+        .main-content {
+            margin-left: 240px;
+            padding: 40px;
+        }
+
+        .admin-info {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 40px;
+            margin-bottom: 15px;
+        }
+
+        .admin-info strong {
+            color: #4a5568;
+            margin-right: 6px;
+        }
+
+        .auto-refresh-timer {
+            background: #edf2f7;
+            border-radius: 30px;
+            padding: 6px 16px;
+            display: inline-block;
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .section h3 {
+            margin-bottom: 16px;
+            color: #1a2b4a;
+        }
+
+        .section h4 {
+            margin: 12px 0 8px 0;
+            color: #2d3748;
+        }
+
+        .question-item,
+        .result-item,
+        .material-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 0;
+        }
+
+        .question-item:last-child,
+        .result-item:last-child,
+        .material-item:last-child {
+            border-bottom: none;
+        }
+
+        .question-actions button,
+        .material-item button {
+            margin: 0 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: #ebf4ff;
+            color: #2b6cb0;
+        }
+
+        .btn-delete {
+            background: #fff5f5;
+            color: #c53030;
+        }
+
+        .btn-add {
+            background: #48bb78;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-add:hover {
+            background: #38a169;
+        }
+
+        .btn-active {
+            background: #48bb78;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .btn-inactive {
+            background: #fc8181;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .form-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+            align-items: center;
+        }
+
+        .form-inline input,
+        .form-inline select {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .form-inline button {
+            padding: 8px 20px;
+            background: #4f8cf7;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .form-inline button:hover {
+            background: #3a76d9;
+        }
+
+        .class-group {
+            margin-bottom: 20px;
+        }
+
+        .class-group h4 {
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .edit-form {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+        }
+
+        .user-list-item {
+            padding: 6px 0;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 14px;
+        }
+
+        .user-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-list-item strong {
+            color: #2d3748;
+        }
+
+        .refresh-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .refresh-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .search-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0 15px 0;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            font-size: 14px;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #4f8cf7;
+            box-shadow: 0 0 0 3px rgba(79, 140, 247, 0.2);
+        }
+
+        @media (max-width:768px) {
+            .side-nav {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 15px;
+            }
+
+            .side-nav h2 {
+                width: 100%;
+            }
+
+            .side-nav a {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+
+            .side-nav .logout-btn {
+                margin-top: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="side-nav">
+        <h2>⚙️ Admin</h2>
+        <a href="#" id="showResults">📊 Student Results</a>
+        <a href="#" id="showQuestions">📝 Questions</a>
+        <a href="#" id="showTestControl">⏱️ Test Control</a>
+        <a href="#" id="showStudyMaterial">📚 Study Material</a>
+        <a href="#" id="showUsers">👥 All Users</a>
+        <a href="#" id="showSettings">⚙️ Settings</a>
+        <a href="#" id="adminleaderboard">📉 Student Leaderboard (Soon)</a>
+        <a href="#" id="adminlive">Live (Soon)</a>
+        <a href="/">🏠 Back to Home</a>
+        <a href="#" id="adminLogout" class="logout-btn">🚪 Logout</a>
+    </div>
+
+    <div class="main-content">
+        <!-- Auto‑refresh timer -->
+        <div class="auto-refresh-timer" id="refreshTimer">🔄 Auto-refresh in 30s</div>
+
+        <div class="admin-info" id="adminInfo"></div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="section">
+            <h3>📊 All Student Results <button class="refresh-btn" onclick="manualRefresh('results')">🔄 Refresh</button></h3>
+            <div class="form-inline" style="margin-bottom:10px;">
+                <select id="classFilter" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <option value="">All Classes</option>
+                    <option value="9">Class 9</option>
+                    <option value="10">Class 10</option>
+                    <option value="11">Class 11</option>
+                    <option value="12">Class 12</option>
+                </select>
+                <select id="secFilter" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <option value="">All Sections</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                </select>
+                <button onclick="releaseResults(document.getElementById('classFilter').value,true)" class="btn-add">
+                    📢 Release Results for Class
+                </button>
+                <button onclick="releaseResults(document.getElementById('classFilter').value,false)" class="btn-add"
+                    style="background:#fc8181; color:#fff; padding:8px 20px; border:none; border-radius:30px; cursor:pointer;">
+                    🔒 Hide Results for Class
+                </button>
+                <button onclick="exportExcel()" class="btn-add"
+                    style="background:#4f8cf7; color:#fff; padding:8px 20px; border:none; border-radius:30px; cursor:pointer;">
+                    📥 Download Excel
+                </button>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="resultSearch" placeholder="Search by Name, Adm No, or Roll No..."
+                    oninput="applyResultFilters()">
+            </div>
+
+            <!-- Reset Results -->
+            <div style="margin-top:20px; border-top:2px solid #e2e8f0; padding-top:15px;
+             margin-bottom:20px; border-bottom:2px solid #e2e8f0; padding-bottom:15px;">
+                <h4>🔄 Reset Student Results &amp; Test Attempts</h4>
+                <div class="form-inline">
+                    <select id="resetClassSelect"
+                        style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                        <option value="">All Classes</option>
+                        <option value="9">Class 9</option>
+                        <option value="10">Class 10</option>
+                        <option value="11">Class 11</option>
+                        <option value="12">Class 12</option>
+                    </select>
+                    <select id="resetSecSelect" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                        <option value="">All Sections</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                    <button onclick="resetResults()" class="btn-delete"
+                        style="background:#fc8181; color:#fff; padding:8px 20px; border:none; border-radius:30px; cursor:pointer; font-weight:600;">
+                        Reset Results &amp; Attempts
+                    </button>
+                </div>
+                <div id="resetResultMsg" style="margin-top:5px;"></div>
+            </div>
+
+            <div id="resultsContainer">Loading...</div>
+        </div>
+
+        <!-- Questions Section -->
+        <div id="questionsSection" class="section" style="display:none;">
+            <h3>📝 Manage Questions <button class="refresh-btn" onclick="manualRefresh('questions')">🔄 Refresh</button></h3>
+            <div class="form-inline" id="addQuestionForm">
+                <select id="qClass">
+                    <option value="">Select Class</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>
+                <input type="text" id="qText" placeholder="Question">
+                <input type="text" id="qOpt1" placeholder="Option 1">
+                <input type="text" id="qOpt2" placeholder="Option 2">
+                <input type="text" id="qOpt3" placeholder="Option 3">
+                <input type="text" id="qOpt4" placeholder="Option 4">
+                <select id="qCorrect">
+                    <option value="">Correct</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+                <input type="file" id="qPhoto" accept=".jpg,.jpeg,.png,.webp">
+                <button type="button" id="addQuestionBtn">Add Question</button>
+            </div>
+
+            <!-- Bulk Upload -->
+            <div
+                style="background:#f7fafc; border:2px dashed #cbd5e0; margin-top:20px; padding:20px; border-radius:12px;">
+                <h4>📤 Bulk Upload Questions</h4>
+                <p style="font-size:14px; color:#4a5568; margin-bottom:10px;">
+                    Upload a JSON or CSV file, or paste JSON directly. Each question must have:
+                    <strong>Class, question, options (array of 4 strings), correct (0-3)</strong>.
+                </p>
+                <div class="form-inline">
+                    <input type="file" id="bulkFile" accept=".json,.csv" style="flex:2;">
+                    <button onclick="uploadBulkFile()" class="btn-add" style="background:#4f8cf7;">Upload File</button>
+                </div>
+                <div style="margin-top:10px;">
+                    <textarea id="bulkPaste" rows="4"
+                        style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px; font-family:monospace;"
+                        placeholder='Paste JSON array here, e.g.:
+[{"Class":9,"question":"What is 2+2?","options":["1","2","3","4"],"correct":3}]'></textarea>
+                    <button onclick="uploadBulkPaste()" class="btn-add"
+                        style="margin-top:8px; background:#4f8cf7;">Paste & Upload</button>
+                </div>
+                <div id="bulkMessage" style="margin-top:10px; color:#2d3748;"></div>
+            </div>
+
+            <!-- Delete All Questions -->
+            <div style="margin-top:20px; border-top:2px solid #e2e8f0; padding-top:15px;">
+                <h4>🗑️ Delete All Questions</h4>
+                <div class="form-inline">
+                    <select id="deleteClassSelect"
+                        style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                        <option value="">All Classes</option>
+                        <option value="9">Class 9</option>
+                        <option value="10">Class 10</option>
+                        <option value="11">Class 11</option>
+                        <option value="12">Class 12</option>
+                    </select>
+                    <button onclick="deleteAllQuestions()" class="btn-delete"
+                        style="padding:8px 20px; border-radius:30px; font-weight:600;">Delete All Questions</button>
+                </div>
+                <div id="deleteQuestionMsg" style="margin-top:5px;"></div>
+            </div>
+
+            <div id="questionsContainer">Loading...</div>
+        </div>
+
+        <!-- Test Control Section -->
+        <div id="testControlSection" class="section" style="display:none;">
+            <h3>⏱️ Test Control <button class="refresh-btn" onclick="manualRefresh('testcontrol')">🔄 Refresh</button></h3>
+            <div id="testControls"></div>
+        </div>
+
+        <!-- Study Material Section -->
+        <div id="studyMaterialSection" class="section" style="display:none;">
+            <h3>📚 Study Material <button class="refresh-btn" onclick="manualRefresh('studymaterial')">🔄 Refresh</button></h3>
+            <div class="form-inline">
+                <input type="text" id="smFileName" placeholder="File Name">
+                <select id="smClass">
+                    <option value="">Select Class</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>
+                <input type="file" id="smFile" accept=".pdf,.jpg,.jpeg,.png,.webp">
+                <button onclick="uploadStudyMaterial()">Upload</button>
+            </div>
+            <div id="studyMaterialList">Loading...</div>
+        </div>
+
+        <!-- Users Section -->
+        <div id="usersSection" class="section" style="display:none;">
+            <h3>👥 All Users <button class="refresh-btn" onclick="manualRefresh('users')">🔄 Refresh</button></h3>
+            <div class="form-inline" style="margin-bottom:10px;">
+                <select id="userClassFilter" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <option value="">All Classes</option>
+                    <option value="9">Class 9</option>
+                    <option value="10">Class 10</option>
+                    <option value="11">Class 11</option>
+                    <option value="12">Class 12</option>
+                </select>
+                <select id="userSecFilter" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <option value="">All Sections</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+                <input type="text" id="userSearch" placeholder="Search by Name, Adm No, or Roll No..."
+                    style="flex:2; min-width:200px; padding:8px 14px; border:1px solid #e2e8f0; border-radius:30px;">
+                <button onclick="applyUserFilter()"
+                    style="padding:8px 20px; background:#4f8cf7; color:#fff; border:none; border-radius:30px; cursor:pointer;">Filter</button>
+            </div>
+            <div id="userCards">Loading...</div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settingsSection" class="section" style="display:none;">
+            <h3>⚙️ Settings</h3>
+            <h4>Change Admin Password</h4>
+            <div class="form-inline">
+                <input type="password" id="adminCurrPass" placeholder="Current Password">
+                <input type="password" id="adminNewPass" placeholder="New Password">
+                <input type="password" id="adminConfirmPass" placeholder="Confirm Password">
+                <button onclick="changeAdminPassword()">Change</button>
+            </div>
+            <div id="adminPassMsg"></div>
+
+            <h4>Forgot Admin Password (use Master Key)</h4>
+            <div class="form-inline">
+                <input type="text" id="adminForgotUser" placeholder="Username">
+                <input type="text" id="adminForgotMaster" placeholder="Master Key">
+                <input type="password" id="adminForgotNew" placeholder="New Password">
+                <input type="password" id="adminForgotConfirm" placeholder="Confirm Password">
+                <button onclick="adminForgotPassword()">Reset</button>
+            </div>
+            <div id="adminForgotMsg"></div>
+
+            <h4>Edit Student (by Adm_no)</h4>
+            <div class="form-inline">
+                <input type="number" id="editStudentAdm" placeholder="Adm_no">
+                <input type="text" id="editStudentName" placeholder="Name">
+                <select id="editStudentClass">
+                    <option value="">Select Class</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>
+                <select id="editStudentSec">
+                    <option value="">Select Sec</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+                <input type="number" id="editStudentRoll" placeholder="Roll_no">
+                <input type="password" id="editStudentPass" placeholder="New Password (optional)">
+                <button onclick="editStudent()">Update</button>
+            </div>
+            <div id="editStudentMsg"></div>
+
+            <h4>Edit Admin (by Username)</h4>
+            <div class="form-inline">
+                <input type="text" id="editAdminUser" placeholder="Username">
+                <input type="text" id="editAdminName" placeholder="New Name">
+                <input type="text" id="editAdminNewUser" placeholder="New Username">
+                <input type="password" id="editAdminPass" placeholder="New Password (optional)">
+                <button onclick="editAdmin()">Update</button>
+            </div>
+            <div id="editAdminMsg"></div>
+
+            <h4>Student Forgot Password (use Master Key)</h4>
+            <div class="form-inline">
+                <input type="number" id="studentForgotAdm" placeholder="Adm_no">
+                <input type="text" id="studentForgotMaster" placeholder="Master Key">
+                <input type="password" id="studentForgotNew" placeholder="New Password">
+                <input type="password" id="studentForgotConfirm" placeholder="Confirm Password">
+                <button onclick="studentForgotPassword()">Reset</button>
+            </div>
+            <div id="studentForgotMsg"></div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- API Helpers ----------
+        const API_BASE = '/api';
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...options };
+            if (options.body) config.body = JSON.stringify(options.body);
+            const res = await fetch(url, config);
+            const data = await res.json();
+            return { res, data };
+        }
+
+        // ---------- Auto‑refresh logic ----------
+        let countdown = 30;
+        const timerDisplay = document.getElementById('refreshTimer');
+        let autoRefreshInterval = null;
+
+        function updateTimerDisplay() {
+            timerDisplay.textContent = `🔄 Auto-refresh in ${countdown}s`;
+        }
+
+        function resetCountdown() {
+            countdown = 30;
+            updateTimerDisplay();
+        }
+
+        function getVisibleSection() {
+            const sections = [
+                { id: 'resultsSection', name: 'results' },
+                { id: 'questionsSection', name: 'questions' },
+                { id: 'testControlSection', name: 'testcontrol' },
+                { id: 'studyMaterialSection', name: 'studymaterial' },
+                { id: 'usersSection', name: 'users' },
+                { id: 'settingsSection', name: 'settings' }
+            ];
+            for (const sec of sections) {
+                const el = document.getElementById(sec.id);
+                if (el && el.style.display !== 'none') {
+                    return sec.name;
+                }
+            }
+            return null;
+        }
+
+        function autoRefresh() {
+            resetCountdown();
+            loadAdminInfo(); // always refresh admin info
+
+            const visible = getVisibleSection();
+            switch (visible) {
+                case 'results':
+                    loadResults();
+                    break;
+                case 'questions':
+                    loadQuestions();
+                    break;
+                case 'testcontrol':
+                    loadTestControls();
+                    break;
+                case 'studymaterial':
+                    loadStudyMaterials();
+                    break;
+                case 'users':
+                    loadAllUsers();
+                    break;
+                case 'settings':
+                    // nothing to auto-refresh – just keep timer reset
+                    break;
+                default:
+                    // no visible section? fallback to results
+                    loadResults();
+            }
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            resetCountdown();
+            autoRefreshInterval = setInterval(() => {
+                countdown--;
+                if (countdown <= 0) {
+                    autoRefresh();
+                } else {
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        // Manual refresh – called from refresh buttons and sidebar navigation
+        function manualRefresh(section) {
+            resetCountdown();
+            switch (section) {
+                case 'results':
+                    loadResults();
+                    break;
+                case 'questions':
+                    loadQuestions();
+                    break;
+                case 'testcontrol':
+                    loadTestControls();
+                    break;
+                case 'studymaterial':
+                    loadStudyMaterials();
+                    break;
+                case 'users':
+                    loadAllUsers();
+                    break;
+                default:
+                    break;
+            }
+            loadAdminInfo();
+        }
+
+        // ---------- Admin Info ----------
+        async function loadAdminInfo() {
+            try {
+                const { data } = await apiCall('/adetail', { method: 'GET' });
+                const a = data.adetail;
+                document.getElementById('adminInfo').innerHTML = `
+                    <div><strong>Name:</strong> ${a.Name}</div>
+                    <div><strong>Username:</strong> ${a.username}</div>
+                `;
+            } catch (e) { console.error(e); }
+        }
+
+        // ---------- Results ----------
+        let allResults = [];
+        async function loadResults() {
+            try {
+                const { res, data } = await apiCall('/adminresult', { method: 'GET' });
+                if (!res.ok) throw new Error('Unauthorized');
+                allResults = data.results || [];
+                applyResultFilters();
+            } catch (e) {
+                document.getElementById('resultsContainer').innerHTML = '<p>Failed to load results.</p>';
+            }
+        }
+
+        function applyResultFilters() {
+            const classFilter = document.getElementById('classFilter').value;
+            const secFilter = document.getElementById('secFilter').value;
+            const searchTerm = document.getElementById('resultSearch').value.toLowerCase().trim();
+            let filtered = allResults;
+            if (classFilter) filtered = filtered.filter(r => r.Class === parseInt(classFilter));
+            if (secFilter) filtered = filtered.filter(r => (r.student?.Sec || '').toUpperCase() === secFilter.toUpperCase());
+            if (searchTerm) {
+                filtered = filtered.filter(r => {
+                    const name = (r.student?.Name || '').toLowerCase();
+                    const adm = r.Adm_no ? String(r.Adm_no) : '';
+                    const roll = r.student?.Roll_no ? String(r.student.Roll_no) : '';
+                    return name.includes(searchTerm) || adm.includes(searchTerm) || roll.includes(searchTerm);
+                });
+            }
+            displayResults(filtered);
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById('resultsContainer');
+            if (!results || results.length === 0) {
+                container.innerHTML = '<p>No results match the current filters.</p>';
+                return;
+            }
+            let html = '';
+            results.forEach(r => {
+                const isReleased = r.resultsReleased || false;
+                html += `
+                    <div class="result-item">
+                        <strong>${r.student?.Name || 'N/A'}</strong> (Adm: ${r.Adm_no}) 
+                        - Class ${r.Class} ${r.student?.Sec || ''} Roll ${r.student?.Roll_no || ''}
+                        <br>Score: ${r.correct}/${r.totalQuestions} (${r.percentage}%) 
+                        <span style="font-size:12px; color:#888;">${new Date(r.submittedAt).toLocaleString()}</span>
+                        <br><span style="font-size:13px;">Mistakes: ${r.mistakes ? r.mistakes.length : 0}</span>
+                        <div style="margin-top:6px;">
+                            <button class="btn-edit" onclick="allowRetest(${r.Adm_no})">Reset</button>
+                            <button class="btn-edit" onclick="releaseSingleResult(${r.Adm_no}, ${!isReleased})">
+                                ${isReleased ? 'Hide Result' : 'Release Result'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        document.getElementById('classFilter').addEventListener('change', applyResultFilters);
+        document.getElementById('secFilter').addEventListener('change', applyResultFilters);
+        document.getElementById('resultSearch').addEventListener('input', applyResultFilters);
+
+        function exportExcel() {
+            const classVal = document.getElementById('classFilter').value;
+            const secVal = document.getElementById('secFilter').value;
+            let url = '/api/adminresult/export-excel';
+            const params = new URLSearchParams();
+            if (classVal) params.append('class', classVal);
+            if (secVal) params.append('section', secVal);
+            if (params.toString()) url += '?' + params.toString();
+            window.open(url, '_blank');
+        }
+
+        async function allowRetest(Adm_no) {
+            if (!confirm(`Reset everything for Adm_no ${Adm_no}? This will delete the result AND the test attempt.`)) return;
+            try {
+                const { res, data } = await apiCall('/adminresult/allow-retest', {
+                    method: 'POST',
+                    body: { Adm_no }
+                });
+                if (res.ok) {
+                    alert(data.message || 'Reset successful! Student can now retake the test.');
+                    manualRefresh('results');
+                } else {
+                    alert(data.message || 'Failed to reset.');
+                }
+            } catch (e) {
+                console.error('Reset error:', e);
+                alert('An error occurred during reset.');
+            }
+        }
+
+        async function releaseSingleResult(Adm_no, release = true) {
+            const { res } = await apiCall('/adminresult/release', { method: 'POST', body: { adm_no: Adm_no, release } });
+            if (res.ok) { alert('Result released/hidden successfully'); manualRefresh('results'); } else alert('Failed');
+        }
+
+        async function releaseResults(classNum, release = true) {
+            if (!classNum) return alert('Select a class');
+            const { res } = await apiCall('/adminresult/release', { method: 'POST', body: { class: parseInt(classNum), release } });
+            if (res.ok) {
+                alert(`Results ${release ? 'released' : 'hidden'} for class ${classNum}`);
+                manualRefresh('results');
+            } else alert('Failed');
+        }
+
+        async function resetResults() {
+            const classVal = document.getElementById('resetClassSelect').value;
+            const secVal = document.getElementById('resetSecSelect').value;
+            const msgDiv = document.getElementById('resetResultMsg');
+
+            let confirmMsg = 'Are you sure you want to RESET (delete) all results AND test attempts';
+            if (classVal) confirmMsg += ` for Class ${classVal}`;
+            if (secVal) confirmMsg += ` Section ${secVal}`;
+            if (!classVal && !secVal) confirmMsg += ' for ALL students';
+            confirmMsg += '? This action cannot be undone.';
+            if (!confirm(confirmMsg)) return;
+
+            msgDiv.innerHTML = 'Resetting...';
+            const params = new URLSearchParams();
+            if (classVal) params.append('class', classVal);
+            if (secVal) params.append('section', secVal);
+            const url = `/adminresult/reset-all-with-attempts${params.toString() ? '?' + params.toString() : ''}`;
+
+            try {
+                const { res, data } = await apiCall(url, { method: 'DELETE' });
+                if (res.ok) {
+                    msgDiv.innerHTML = `<span style="color:#38a169;">✅ ${data.message}</span>`;
+                    manualRefresh('results');
+                } else {
+                    msgDiv.innerHTML = `<span style="color:#e53e3e;">${data.message || 'Failed to reset.'}</span>`;
+                }
+            } catch (err) {
+                msgDiv.innerHTML = `<span style="color:#e53e3e;">Error: ${err.message}</span>`;
+            }
+        }
+
+        // ---------- Questions ----------
+        async function loadQuestions() {
+            const container = document.getElementById('questionsContainer');
+            try {
+                const { res, data } = await apiCall('/adminquestion/', { method: 'GET' });
+                if (!res.ok) { container.innerHTML = '<p>Failed to load questions.</p>'; return; }
+                const grouped = data.grouped || {};
+                let html = '';
+                for (const [cls, qs] of Object.entries(grouped)) {
+                    html += `<div class="class-group"><h4>Class ${cls}</h4>`;
+                    qs.forEach(q => {
+                        html += `
+                            <div class="question-item" data-id="${q._id}">
+                                ${q.photo ? `<img src="${q.photo}" width="120" style="display:block;margin-bottom:10px;border-radius:8px;">` : ''}
+                                <strong>${q.question}</strong> (Options: ${q.options.join(', ')} | Correct: ${q.correct + 1})
+                                <div class="question-actions">
+                                    <button class="btn-edit" onclick="editQuestion('${q._id}')">Edit</button>
+                                    <button class="btn-delete" onclick="deleteQuestion('${q._id}')">Delete</button>
+                                </div>
+                                <div id="edit-${q._id}" style="display:none;" class="edit-form"></div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+                container.innerHTML = html;
+            } catch (e) { container.innerHTML = '<p>Error loading questions.</p>'; }
+        }
+
+        async function deleteQuestion(id) {
+            if (!confirm('Delete this question?')) return;
+            const { res } = await apiCall(`/adminquestion/deletequestion/${id}`, { method: 'DELETE' });
+            if (res.ok) manualRefresh('questions'); else alert('Failed to delete.');
+        }
+
+        async function deleteAllQuestions() {
+            const classVal = document.getElementById('deleteClassSelect').value;
+            const msgDiv = document.getElementById('deleteQuestionMsg');
+            if (!confirm(`Are you sure you want to delete ALL questions${classVal ? ' for Class ' + classVal : ''}? This action cannot be undone.`)) {
+                return;
+            }
+            msgDiv.innerHTML = 'Deleting...';
+            const url = `/adminquestion/delete-all${classVal ? '?class=' + classVal : ''}`;
+            try {
+                const { res, data } = await apiCall(url, { method: 'DELETE' });
+                if (res.ok) {
+                    msgDiv.innerHTML = `<span style="color:#38a169;">✅ ${data.message}</span>`;
+                    manualRefresh('questions');
+                } else {
+                    msgDiv.innerHTML = `<span style="color:#e53e3e;">${data.message || 'Failed to delete.'}</span>`;
+                }
+            } catch (err) {
+                msgDiv.innerHTML = `<span style="color:#e53e3e;">Error: ${err.message}</span>`;
+            }
+        }
+
+        // Bulk upload functions
+        async function uploadBulkFile() {
+            const fileInput = document.getElementById('bulkFile');
+            const file = fileInput.files[0];
+            if (!file) return alert('Please select a file.');
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    let questions;
+                    const content = e.target.result;
+                    if (file.name.endsWith('.json')) {
+                        questions = JSON.parse(content);
+                    } else if (file.name.endsWith('.csv')) {
+                        questions = parseCSV(content);
+                    } else {
+                        return alert('Unsupported file format. Use .json or .csv.');
+                    }
+                    await sendBulkQuestions(questions);
+                } catch (err) {
+                    document.getElementById('bulkMessage').innerHTML = `<span style="color:#e53e3e;">Error parsing file: ${err.message}</span>`;
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim());
+            if (lines.length < 2) throw new Error('CSV must have a header row and at least one data row.');
+            const headers = lines[0].split(',').map(h => h.trim());
+            const questions = [];
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim());
+                if (values.length < 7) continue;
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    obj[h] = values[idx];
+                });
+                const options = [obj.opt1, obj.opt2, obj.opt3, obj.opt4].filter(o => o);
+                questions.push({
+                    Class: parseInt(obj.Class),
+                    question: obj.question,
+                    options: options,
+                    correct: parseInt(obj.correct)
+                });
+            }
+            return questions;
+        }
+
+        async function uploadBulkPaste() {
+            const paste = document.getElementById('bulkPaste').value.trim();
+            if (!paste) return alert('Please paste JSON data.');
+            try {
+                const questions = JSON.parse(paste);
+                await sendBulkQuestions(questions);
+            } catch (err) {
+                document.getElementById('bulkMessage').innerHTML = `<span style="color:#e53e3e;">Invalid JSON: ${err.message}</span>`;
+            }
+        }
+
+        async function sendBulkQuestions(questions) {
+            if (!Array.isArray(questions) || questions.length === 0) {
+                document.getElementById('bulkMessage').innerHTML = `<span style="color:#e53e3e;">Please provide a non-empty array.</span>`;
+                return;
+            }
+            document.getElementById('bulkMessage').innerHTML = 'Uploading...';
+            const { res, data } = await apiCall('/adminquestion/bulk-add', {
+                method: 'POST',
+                body: { questions }
+            });
+            if (res.ok) {
+                document.getElementById('bulkMessage').innerHTML = `<span style="color:#38a169;">✅ ${data.message}</span>`;
+                manualRefresh('questions');
+                document.getElementById('bulkFile').value = '';
+                document.getElementById('bulkPaste').value = '';
+            } else {
+                let msg = data.message || 'Upload failed.';
+                if (data.errors) {
+                    msg += '<br><ul style="text-align:left; margin-top:5px;">';
+                    data.errors.forEach(e => { msg += `<li style="color:#e53e3e;">${e}</li>`; });
+                    msg += '</ul>';
+                }
+                document.getElementById('bulkMessage').innerHTML = `<span style="color:#e53e3e;">${msg}</span>`;
+            }
+        }
+
+        // Edit question functions
+        function editQuestion(id) {
+            const editDiv = document.getElementById(`edit-${id}`);
+            if (editDiv.style.display === 'block') { editDiv.style.display = 'none'; return; }
+            apiCall('/adminquestion/', { method: 'GET' }).then(({ data }) => {
+                const all = data.grouped || {};
+                let q = null;
+                for (const cls of Object.keys(all)) {
+                    const found = all[cls].find(qq => qq._id === id);
+                    if (found) { q = found; break; }
+                }
+                if (!q) { alert('Question not found.'); return; }
+                const optValues = q.options;
+                editDiv.innerHTML = `
+                    <div class="form-inline">
+                        <select id="editClass-${id}">
+                            <option value="9" ${q.Class == 9 ? 'selected' : ''}>9</option>
+                            <option value="10" ${q.Class == 10 ? 'selected' : ''}>10</option>
+                            <option value="11" ${q.Class == 11 ? 'selected' : ''}>11</option>
+                            <option value="12" ${q.Class == 12 ? 'selected' : ''}>12</option>
+                        </select>
+                        <input type="text" id="editText-${id}" value="${q.question}">
+                        <input type="text" id="editOpt1-${id}" placeholder="Option 1" value="${optValues[0] || ''}">
+                        <input type="text" id="editOpt2-${id}" placeholder="Option 2" value="${optValues[1] || ''}">
+                        <input type="text" id="editOpt3-${id}" placeholder="Option 3" value="${optValues[2] || ''}">
+                        <input type="text" id="editOpt4-${id}" placeholder="Option 4" value="${optValues[3] || ''}">
+                        <select id="editCorrect-${id}">
+                            <option value="1" ${q.correct === 0 ? 'selected' : ''}>1</option>
+                            <option value="2" ${q.correct === 1 ? 'selected' : ''}>2</option>
+                            <option value="3" ${q.correct === 2 ? 'selected' : ''}>3</option>
+                            <option value="4" ${q.correct === 3 ? 'selected' : ''}>4</option>
+                        </select>
+                        <input type="file" id="editPhoto-${id}" accept=".jpg,.jpeg,.png,.webp">
+                        <button onclick="saveQuestion('${id}')">Save</button>
+                        <button onclick="document.getElementById('edit-${id}').style.display='none'">Cancel</button>
+                    </div>
+                `;
+                editDiv.style.display = 'block';
+            });
+        }
+
+        async function saveQuestion(id) {
+            const Class = parseInt(document.getElementById(`editClass-${id}`).value);
+            const question = document.getElementById(`editText-${id}`).value.trim();
+            const opt1 = document.getElementById(`editOpt1-${id}`).value.trim();
+            const opt2 = document.getElementById(`editOpt2-${id}`).value.trim();
+            const opt3 = document.getElementById(`editOpt3-${id}`).value.trim();
+            const opt4 = document.getElementById(`editOpt4-${id}`).value.trim();
+            const correctVal = parseInt(document.getElementById(`editCorrect-${id}`).value) - 1;
+            const photo = document.getElementById(`editPhoto-${id}`).files[0];
+            if (!question || !opt1 || !opt2 || !opt3 || !opt4 || isNaN(correctVal) || correctVal < 0 || correctVal > 3) {
+                return alert('Please fill all options and select a correct answer.');
+            }
+            const options = [opt1, opt2, opt3, opt4];
+            const formData = new FormData();
+            formData.append("Class", Class);
+            formData.append("question", question);
+            formData.append("options", JSON.stringify(options));
+            formData.append("correct", correctVal);
+            if (photo) formData.append("photo", photo);
+            try {
+                const res = await fetch(`/api/adminquestion/savequestion/${id}`, { method: "PUT", credentials: "include", body: formData });
+                const data = await res.json();
+                if (!res.ok) return alert(data.message);
+                alert("Question Updated");
+                manualRefresh('questions');
+            } catch (e) { alert("Update Failed"); }
+        }
+
+        document.getElementById('addQuestionBtn').addEventListener('click', async () => {
+            const Class = parseInt(document.getElementById('qClass').value);
+            const question = document.getElementById('qText').value.trim();
+            const opt1 = document.getElementById('qOpt1').value.trim();
+            const opt2 = document.getElementById('qOpt2').value.trim();
+            const opt3 = document.getElementById('qOpt3').value.trim();
+            const opt4 = document.getElementById('qOpt4').value.trim();
+            const correctVal = parseInt(document.getElementById('qCorrect').value) - 1;
+            const photo = document.getElementById('qPhoto').files[0];
+            if (!question || !opt1 || !opt2 || !opt3 || !opt4 || isNaN(correctVal) || correctVal < 0 || correctVal > 3) {
+                return alert('Please fill all options and select a correct answer.');
+            }
+            const options = [opt1, opt2, opt3, opt4];
+            const formData = new FormData();
+            formData.append("Class", Class);
+            formData.append("question", question);
+            formData.append("options", JSON.stringify(options));
+            formData.append("correct", correctVal);
+            if (photo) formData.append("photo", photo);
+            try {
+                const res = await fetch("/api/adminquestion/addquestion", { method: "POST", credentials: "include", body: formData });
+                const data = await res.json();
+                if (!res.ok) return alert(data.message);
+                alert("Question Added");
+                manualRefresh('questions');
+            } catch (e) { alert("Failed"); }
+        });
+
+        // ---------- Test Control ----------
+        async function loadTestControls() {
+            const container = document.getElementById('testControls');
+            try {
+                const { res, data } = await apiCall('/admin/test-control', { method: 'GET' });
+                if (!res.ok) { container.innerHTML = 'Failed to load.'; return; }
+                const controlsMap = {};
+                (data.controls || []).forEach(c => { controlsMap[c.class] = c; });
+                let html = '';
+                for (let cls = 9; cls <= 12; cls++) {
+                    const control = controlsMap[cls] || { isActive: false, durationMinutes: 30 };
+                    html += `
+                        <div class="test-control-row" style="display:flex; align-items:center; gap:15px; padding:12px 0; border-bottom:1px solid #e2e8f0;">
+                            <strong style="width:80px;">Class ${cls}</strong>
+                            <button class="${control.isActive ? 'btn-active' : 'btn-inactive'}" 
+                                    onclick="toggleTest(${cls}, ${!control.isActive})" 
+                                    style="padding:6px 20px; border:none; border-radius:30px; cursor:pointer;">
+                                ${control.isActive ? '🟢 Active' : '🔴 Inactive'}
+                            </button>
+                                                        <label style="font-size:14px;">Duration (min):</label>
+                            <input type="number" id="duration-${cls}" value="${control.durationMinutes || 30}" 
+                                   min="1" max="120" style="width:70px; padding:6px; border:1px solid #e2e8f0; border-radius:8px;">
+                            <button onclick="updateTestDuration(${cls})" 
+                                    style="padding:6px 16px; background:#4f8cf7; color:#fff; border:none; border-radius:30px; cursor:pointer;">
+                                Update Timer
+                            </button>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+            } catch (e) { container.innerHTML = 'Error loading.'; console.error(e); }
+        }
+
+        async function toggleTest(classNum, enable) {
+            const durationInput = document.getElementById(`duration-${classNum}`);
+            const duration = parseInt(durationInput.value) || 30;
+            const { res } = await apiCall('/admin/test-control', { method: 'POST', body: { class: classNum, isActive: enable, durationMinutes: duration } });
+            if (res.ok) manualRefresh('testcontrol'); else alert('Failed to toggle.');
+        }
+
+        async function updateTestDuration(classNum) {
+            const durationInput = document.getElementById(`duration-${classNum}`);
+            const duration = parseInt(durationInput.value);
+            if (!duration || duration < 1 || duration > 120) {
+                alert('Please enter a valid duration (1-120 minutes).');
+                return;
+            }
+            const { res } = await apiCall('/admin/test-control', { method: 'POST', body: { class: classNum, durationMinutes: duration } });
+            if (res.ok) { alert('Timer updated successfully.'); manualRefresh('testcontrol'); } else alert('Failed to update timer.');
+        }
+
+        // ---------- Study Material ----------
+        async function loadStudyMaterials() {
+            const container = document.getElementById('studyMaterialList');
+            try {
+                const { res, data } = await apiCall('/admin/study-material', { method: 'GET' });
+                if (!res.ok) { container.innerHTML = 'Failed to load.'; return; }
+                const materials = data.materials || [];
+                container.innerHTML = materials.map(m => `
+                    <div class="material-item">
+                        <strong>${m.fileName}</strong> (Class ${m.class}) 
+                        - ${m.enabled ? '✅' : '❌'}
+                        <button class="btn-edit" onclick="toggleMaterial('${m._id}')">Toggle</button>
+                        <button class="btn-delete" onclick="deleteMaterial('${m._id}')">Delete</button>
+                        <a href="${m.fileUrl}" target="_blank">View</a>
+                    </div>
+                `).join('');
+            } catch (e) { container.innerHTML = 'Error loading.'; }
+        }
+
+        async function uploadStudyMaterial() {
+            const fileName = document.getElementById('smFileName').value.trim();
+            const classNum = document.getElementById('smClass').value;
+            const fileInput = document.getElementById('smFile');
+            if (!fileName || !classNum || !fileInput.files.length) return alert('Fill all fields');
+            const formData = new FormData();
+            formData.append('fileName', fileName);
+            formData.append('class', classNum);
+            formData.append('file', fileInput.files[0]);
+            const res = await fetch('/api/admin/study-material', { method: 'POST', credentials: 'include', body: formData });
+            if (res.ok) { alert('Uploaded'); manualRefresh('studymaterial'); } else alert('Failed');
+        }
+
+        async function toggleMaterial(id) {
+            const { res } = await apiCall(`/admin/study-material/${id}/toggle`, { method: 'PUT' });
+            if (res.ok) manualRefresh('studymaterial'); else alert('Failed');
+        }
+
+        async function deleteMaterial(id) {
+            if (!confirm('Delete this material?')) return;
+            const { res } = await apiCall(`/admin/study-material/${id}`, { method: 'DELETE' });
+            if (res.ok) manualRefresh('studymaterial'); else alert('Failed');
+        }
+
+        // ---------- Users ----------
+        let allStudents = [];
+        let allAdmins = [];
+
+        async function loadAllUsers() {
+            const container = document.getElementById('userCards');
+            try {
+                const { res, data } = await apiCall('/admin/users/all-users', { method: 'GET' });
+                if (!res.ok) { container.innerHTML = 'Failed to load.'; return; }
+                allStudents = data.students || [];
+                allAdmins = data.admins || [];
+                applyUserFilter();
+            } catch (e) { container.innerHTML = 'Error loading.'; }
+        }
+
+        function applyUserFilter() {
+            const classFilter = document.getElementById('userClassFilter').value;
+            const secFilter = document.getElementById('userSecFilter').value;
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase().trim();
+
+            let filteredStudents = allStudents;
+            let filteredAdmins = allAdmins;
+
+            if (classFilter) {
+                filteredStudents = filteredStudents.filter(s => s.Class === parseInt(classFilter));
+            }
+            if (secFilter) {
+                filteredStudents = filteredStudents.filter(s => (s.Sec || '').toUpperCase() === secFilter.toUpperCase());
+            }
+            if (searchTerm) {
+                filteredStudents = filteredStudents.filter(s => {
+                    const name = (s.Name || '').toLowerCase();
+                    const adm = s.Adm_no ? String(s.Adm_no) : '';
+                    const roll = s.Roll_no ? String(s.Roll_no) : '';
+                    return name.includes(searchTerm) || adm.includes(searchTerm) || roll.includes(searchTerm);
+                });
+                filteredAdmins = allAdmins.filter(a => (a.Name || '').toLowerCase().includes(searchTerm));
+            }
+
+            filteredStudents.sort((a, b) => {
+                if (a.Class !== b.Class) return a.Class - b.Class;
+                if ((a.Sec || '') !== (b.Sec || '')) return (a.Sec || '').localeCompare(b.Sec || '');
+                return (a.Roll_no || 0) - (b.Roll_no || 0);
+            });
+
+            displayUsers(filteredStudents, filteredAdmins);
+        }
+
+        function displayUsers(students, admins) {
+            const container = document.getElementById('userCards');
+            let html = '<h4>👨‍🎓 Students</h4>';
+            if (students && students.length) {
+                students.forEach(s => {
+                    html += `<div class="user-list-item">
+                        <strong>${s.Name}</strong> | Adm: ${s.Adm_no} | Class ${s.Class} | Sec ${s.Sec || ''} | Roll ${s.Roll_no}
+                    </div>`;
+                });
+            } else {
+                html += '<p>No students match the filters.</p>';
+            }
+            html += '<h4 style="margin-top:20px;">👤 Admins</h4>';
+            if (admins && admins.length) {
+                admins.forEach(a => {
+                    html += `<div class="user-list-item">
+                        <strong>${a.Name}</strong> | Username: ${a.username}
+                    </div>`;
+                });
+            } else {
+                html += '<p>No admins match the search.</p>';
+            }
+            container.innerHTML = html;
+        }
+
+        document.getElementById('userClassFilter').addEventListener('change', applyUserFilter);
+        document.getElementById('userSecFilter').addEventListener('change', applyUserFilter);
+        document.getElementById('userSearch').addEventListener('input', applyUserFilter);
+
+        // ---------- Settings Functions ----------
+        async function changeAdminPassword() {
+            const current = document.getElementById('adminCurrPass').value;
+            const newPass = document.getElementById('adminNewPass').value;
+            const confirm = document.getElementById('adminConfirmPass').value;
+            if (newPass !== confirm) return alert('Passwords do not match');
+            const { res, data } = await apiCall('/admin/users/change-password', {
+                method: 'POST',
+                body: { currentPassword: current, newPassword: newPass, confirmNewPassword: confirm }
+            });
+            document.getElementById('adminPassMsg').textContent = data.message || (res.ok ? 'Changed' : 'Failed');
+        }
+
+        async function adminForgotPassword() {
+            const username = document.getElementById('adminForgotUser').value;
+            const master = document.getElementById('adminForgotMaster').value;
+            const newPass = document.getElementById('adminForgotNew').value;
+            const confirm = document.getElementById('adminForgotConfirm').value;
+            if (newPass !== confirm) return alert('Passwords do not match');
+            const { res, data } = await apiCall('/admin/users/forgot-password-admin', {
+                method: 'POST',
+                body: { username, masterKey: master, newPassword: newPass, confirmNewPassword: confirm }
+            });
+            document.getElementById('adminForgotMsg').textContent = data.message || (res.ok ? 'Reset' : 'Failed');
+        }
+
+        async function studentForgotPassword() {
+            const adm = parseInt(document.getElementById('studentForgotAdm').value);
+            const master = document.getElementById('studentForgotMaster').value;
+            const newPass = document.getElementById('studentForgotNew').value;
+            const confirm = document.getElementById('studentForgotConfirm').value;
+            if (newPass !== confirm) return alert('Passwords do not match');
+            const { res, data } = await apiCall('/admin/users/forgot-password-student', {
+                method: 'POST',
+                body: { adm_no: adm, masterKey: master, newPassword: newPass, confirmNewPassword: confirm }
+            });
+            document.getElementById('studentForgotMsg').textContent = data.message || (res.ok ? 'Reset' : 'Failed');
+        }
+
+        async function editStudent() {
+            const adm = parseInt(document.getElementById('editStudentAdm').value);
+            const name = document.getElementById('editStudentName').value.trim();
+            const cls = document.getElementById('editStudentClass').value;
+            const sec = document.getElementById('editStudentSec').value;
+            const roll = parseInt(document.getElementById('editStudentRoll').value) || undefined;
+            const pass = document.getElementById('editStudentPass').value;
+            if (!adm) return alert('Adm_no is required');
+            const body = { adm_no: adm };
+            if (name) body.Name = name;
+            if (cls) body.Class = parseInt(cls);
+            if (sec) body.Sec = sec;
+            if (roll) body.Roll_no = roll;
+            if (pass) body.password = pass;
+            const { res, data } = await apiCall('/admin/users/edit-student', { method: 'PUT', body });
+            document.getElementById('editStudentMsg').textContent = data.message || (res.ok ? 'Updated' : 'Failed');
+        }
+
+        async function editAdmin() {
+            const username = document.getElementById('editAdminUser').value.trim();
+            const newName = document.getElementById('editAdminName').value.trim();
+            const newUser = document.getElementById('editAdminNewUser').value.trim();
+            const pass = document.getElementById('editAdminPass').value;
+            if (!username) return alert('Username is required');
+            const body = { username };
+            if (newName) body.Name = newName;
+            if (newUser) body.newUsername = newUser;
+            if (pass) body.password = pass;
+            const { res, data } = await apiCall('/admin/users/edit-admin', { method: 'PUT', body });
+            document.getElementById('editAdminMsg').textContent = data.message || (res.ok ? 'Updated' : 'Failed');
+        }
+
+        // ---------- Navigation ----------
+        document.getElementById('showResults').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('resultsSection').style.display = 'block';
+            manualRefresh('results');
+        });
+        document.getElementById('showQuestions').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('questionsSection').style.display = 'block';
+            manualRefresh('questions');
+        });
+        document.getElementById('showTestControl').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('testControlSection').style.display = 'block';
+            manualRefresh('testcontrol');
+        });
+        document.getElementById('showStudyMaterial').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('studyMaterialSection').style.display = 'block';
+            manualRefresh('studymaterial');
+        });
+        document.getElementById('showUsers').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('usersSection').style.display = 'block';
+            manualRefresh('users');
+        });
+        document.getElementById('showSettings').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('settingsSection').style.display = 'block';
+            resetCountdown();
+            loadAdminInfo();
+        });
+        document.getElementById('adminleaderboard').addEventListener('click', () => {
+            window.location.href = '/adminleaderboard';
+        });
+        document.getElementById('adminlive').addEventListener('click', () => {
+            window.location.href = '/adminlive';
+        });
+
+        // ---------- Logout ----------
+        document.getElementById('adminLogout').addEventListener('click', async () => {
+            await apiCall('/adminauth/logout', { method: 'POST' }).catch(() => { });
+            window.location.href = '/';
+        });
+
+        // ---------- Init ----------
+        loadAdminInfo();
+        loadResults(); // default section
+        startAutoRefresh();
+    </script>
+</body>
+
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+    <style>
+        /* ── reset & base ── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ── side nav ── */
+        .side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 240px;
+            height: 100vh;
+            background: #1a2b4a;
+            color: #fff;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .side-nav h2 {
+            font-size: 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 12px;
+        }
+
+        .side-nav a {
+            color: #cbd5e0;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            transition: background 0.2s, color 0.2s;
+            font-weight: 500;
+            display: block;
+            cursor: pointer;
+        }
+
+        .side-nav a:hover {
+            background: #2d4a7a;
+            color: #fff;
+        }
+
+        .side-nav .logout-btn {
+            margin-top: auto;
+            background: #e53e3e;
+            text-align: center;
+            border-radius: 30px;
+            padding: 12px;
+            font-weight: 700;
+        }
+
+        .side-nav .logout-btn:hover {
+            background: #c53030;
+        }
+
+        /* ── main ── */
+        .main-content {
+            margin-left: 240px;
+            padding: 40px;
+        }
+
+        .admin-info {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 40px;
+            margin-bottom: 30px;
+        }
+
+        .admin-info strong {
+            color: #4a5568;
+            margin-right: 6px;
+        }
+
+        .section {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .section h3 {
+            margin-bottom: 16px;
+            color: #1a2b4a;
+        }
+
+        .section h4 {
+            margin: 12px 0 8px 0;
+            color: #2d3748;
+        }
+
+        .question-item,
+        .result-item,
+        .material-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 0;
+        }
+
+        .question-item:last-child,
+        .result-item:last-child,
+        .material-item:last-child {
+            border-bottom: none;
+        }
+
+        .question-actions button,
+        .material-item button {
+            margin: 0 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: #ebf4ff;
+            color: #2b6cb0;
+        }
+
+        .btn-delete {
+            background: #fff5f5;
+            color: #c53030;
+        }
+
+        .btn-add {
+            background: #48bb78;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-add:hover {
+            background: #38a169;
+        }
+
+        .btn-active {
+            background: #48bb78;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .btn-inactive {
+            background: #fc8181;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .form-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+            align-items: center;
+        }
+
+        .form-inline input,
+        .form-inline select {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .form-inline button {
+            padding: 8px 20px;
+            background: #4f8cf7;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .form-inline button:hover {
+            background: #3a76d9;
+        }
+
+        .class-group {
+            margin-bottom: 20px;
+        }
+
+        .class-group h4 {
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .edit-form {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+        }
+
+        .user-list-item {
+            padding: 6px 0;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 14px;
+        }
+
+        .user-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-list-item strong {
+            color: #2d3748;
+        }
+
+        .refresh-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .refresh-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .search-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0 15px 0;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            font-size: 14px;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #4f8cf7;
+            box-shadow: 0 0 0 3px rgba(79, 140, 247, 0.2);
+        }
+
+        @media (max-width:768px) {
+            .side-nav {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 15px;
+            }
+
+            .side-nav h2 {
+                width: 100%;
+            }
+
+            .side-nav a {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+
+            .side-nav .logout-btn {
+                margin-top: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="side-nav">
+        <h2>⚙️ Admin</h2>
+        <a href="#" id="showResults">📊 Student Results</a>
+        <a href="#" id="showQuestions">📝 Questions</a>
+        <a href="#" id="showTestControl">⏱️ Test Control</a>
+        <a href="#" id="showStudyMaterial">📚 Study Material</a>
+        <a href="#" id="showUsers">👥 All Users</a>
+        <a href="#" id="showSettings">⚙️ Settings</a>
+        <a href="#" id="adminleaderboard">📉 Student Leaderboard (Soon)</a>
+        <a href="#" id="adminlive">Live (Soon)</a>
+        <a href="/">🏠 Back to Home</a>
+        <a href="#" id="adminLogout" class="logout-btn">🚪 Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="admin-info" id="adminInfo"></div>
+
+        
+        <div id="resultsSection" class="section">
+            <h3>📊 All Student Results <button class="refresh-btn" onclick="loadResults()">🔄 Refresh</button></h3>
+            <div class="form-inline" style="margin-bottom:10px;">
+                <select id="classFilter" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <option value="">All Classes</option>
+                    <option value="9">Class 9</option>
+                    <option value="10">Class 10</option>
+                    <option value="11">Class 11</option>
+                    <option value="12">Class 12</option>
+                </select>
+                <select id="secFilter" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <option value="">All Sections</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                </select>
+                <button onclick="releaseResults(document.getElementById('classFilter').value,true)" class="btn-add">
+                    📢 Release Results for Class
+                </button>
+                <button onclick="releaseResults(document.getElementById('classFilter').value,false)" class="btn-add"
+                    style="background:#fc8181; color:#fff; padding:8px 20px; border:none; border-radius:30px; cursor:pointer;">
+                    🔒 Hide Results for Class
+                </button>
+                <button onclick="exportExcel()" class="btn-add"
+                    style="background:#4f8cf7; color:#fff; padding:8px 20px; border:none; border-radius:30px; cursor:pointer;">
+                    📥 Download Excel
+                </button>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="resultSearch" placeholder="Search by Name, Adm No, or Roll No..."
+                    oninput="applyResultFilters()">
+            </div>
+
+            
+            <div style="margin-top:20px; border-top:2px solid #e2e8f0; padding-top:15px;
+             margin-bottom:20px; border-bottom:2px solid #e2e8f0; padding-bottom:15px;">
+                <h4>🔄 Reset Student Results &amp; Test Attempts</h4>
+                <div class="form-inline">
+                    <select id="resetClassSelect"
+                        style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                        <option value="">All Classes</option>
+                        <option value="9">Class 9</option>
+                        <option value="10">Class 10</option>
+                        <option value="11">Class 11</option>
+                        <option value="12">Class 12</option>
+                    </select>
+                    <select id="resetSecSelect" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                        <option value="">All Sections</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                    <button onclick="resetResults()" class="btn-delete"
+                        style="background:#fc8181; color:#fff; padding:8px 20px; border:none; border-radius:30px; cursor:pointer; font-weight:600;">
+                        Reset Results &amp; Attempts
+                    </button>
+                </div>
+                <div id="resetResultMsg" style="margin-top:5px;"></div>
+            </div>
+
+            <div id="resultsContainer">Loading...</div>
+        </div>
+
+        
+        <div id="questionsSection" class="section" style="display:none;">
+            <h3>📝 Manage Questions <button class="refresh-btn" onclick="loadQuestions()">🔄 Refresh</button></h3>
+            <div class="form-inline" id="addQuestionForm">
+                <select id="qClass">
+                    <option value="">Select Class</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>
+                <input type="text" id="qText" placeholder="Question">
+                <input type="text" id="qOpt1" placeholder="Option 1">
+                <input type="text" id="qOpt2" placeholder="Option 2">
+                <input type="text" id="qOpt3" placeholder="Option 3">
+                <input type="text" id="qOpt4" placeholder="Option 4">
+                <select id="qCorrect">
+                    <option value="">Correct</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+                <input type="file" id="qPhoto" accept=".jpg,.jpeg,.png,.webp">
+                <button type="button" id="addQuestionBtn">Add Question</button>
+            </div>
+
+            
+            <div
+                style="background:#f7fafc; border:2px dashed #cbd5e0; margin-top:20px; padding:20px; border-radius:12px;">
+                <h4>📤 Bulk Upload Questions</h4>
+                <p style="font-size:14px; color:#4a5568; margin-bottom:10px;">
+                    Upload a JSON or CSV file, or paste JSON directly. Each question must have:
+                    <strong>Class, question, options (array of 4 strings), correct (0-3)</strong>.
+                </p>
+                <div class="form-inline">
+                    <input type="file" id="bulkFile" accept=".json,.csv" style="flex:2;">
+                    <button onclick="uploadBulkFile()" class="btn-add" style="background:#4f8cf7;">Upload File</button>
+                </div>
+                <div style="margin-top:10px;">
+                    <textarea id="bulkPaste" rows="4"
+                        style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px; font-family:monospace;"
+                        placeholder='Paste JSON array here, e.g.:
+[{"Class":9,"question":"What is 2+2?","options":["1","2","3","4"],"correct":3}]'></textarea>
+                    <button onclick="uploadBulkPaste()" class="btn-add"
+                        style="margin-top:8px; background:#4f8cf7;">Paste & Upload</button>
+                </div>
+                <div id="bulkMessage" style="margin-top:10px; color:#2d3748;"></div>
+            </div>
+
+            
+            <div style="margin-top:20px; border-top:2px solid #e2e8f0; padding-top:15px;">
+                <h4>🗑️ Delete All Questions</h4>
+                <div class="form-inline">
+                    <select id="deleteClassSelect"
+                        style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                        <option value="">All Classes</option>
+                        <option value="9">Class 9</option>
+                        <option value="10">Class 10</option>
+                        <option value="11">Class 11</option>
+                        <option value="12">Class 12</option>
+                    </select>
+                    <button onclick="deleteAllQuestions()" class="btn-delete"
+                        style="padding:8px 20px; border-radius:30px; font-weight:600;">Delete All Questions</button>
+                </div>
+                <div id="deleteQuestionMsg" style="margin-top:5px;"></div>
+            </div>
+
+            <div id="questionsContainer">Loading...</div>
+        </div>
+
+        
+        <div id="testControlSection" class="section" style="display:none;">
+            <h3>⏱️ Test Control <button class="refresh-btn" onclick="loadTestControls()">🔄 Refresh</button></h3>
+            <div id="testControls"></div>
+        </div>
+
+        
+        <div id="studyMaterialSection" class="section" style="display:none;">
+            <h3>📚 Study Material <button class="refresh-btn" onclick="loadStudyMaterials()">🔄 Refresh</button></h3>
+            <div class="form-inline">
+                <input type="text" id="smFileName" placeholder="File Name">
+                <select id="smClass">
+                    <option value="">Select Class</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>
+                <input type="file" id="smFile" accept=".pdf,.jpg,.jpeg,.png,.webp">
+                <button onclick="uploadStudyMaterial()">Upload</button>
+            </div>
+            <div id="studyMaterialList">Loading...</div>
+        </div>
+
+        
+        <div id="usersSection" class="section" style="display:none;">
+            <h3>👥 All Users <button class="refresh-btn" onclick="loadAllUsers()">🔄 Refresh</button></h3>
+            <div class="form-inline" style="margin-bottom:10px;">
+                <select id="userClassFilter" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <option value="">All Classes</option>
+                    <option value="9">Class 9</option>
+                    <option value="10">Class 10</option>
+                    <option value="11">Class 11</option>
+                    <option value="12">Class 12</option>
+                </select>
+                <select id="userSecFilter" style="padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <option value="">All Sections</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+                <input type="text" id="userSearch" placeholder="Search by Name, Adm No, or Roll No..."
+                    style="flex:2; min-width:200px; padding:8px 14px; border:1px solid #e2e8f0; border-radius:30px;">
+                <button onclick="applyUserFilter()"
+                    style="padding:8px 20px; background:#4f8cf7; color:#fff; border:none; border-radius:30px; cursor:pointer;">Filter</button>
+            </div>
+            <div id="userCards">Loading...</div>
+        </div>
+
+        
+        <div id="settingsSection" class="section" style="display:none;">
+            <h3>⚙️ Settings</h3>
+            <h4>Change Admin Password</h4>
+            <div class="form-inline">
+                <input type="password" id="adminCurrPass" placeholder="Current Password">
+                <input type="password" id="adminNewPass" placeholder="New Password">
+                <input type="password" id="adminConfirmPass" placeholder="Confirm Password">
+                <button onclick="changeAdminPassword()">Change</button>
+            </div>
+            <div id="adminPassMsg"></div>
+
+            <h4>Forgot Admin Password (use Master Key)</h4>
+            <div class="form-inline">
+                <input type="text" id="adminForgotUser" placeholder="Username">
+                <input type="text" id="adminForgotMaster" placeholder="Master Key">
+                <input type="password" id="adminForgotNew" placeholder="New Password">
+                <input type="password" id="adminForgotConfirm" placeholder="Confirm Password">
+                <button onclick="adminForgotPassword()">Reset</button>
+            </div>
+            <div id="adminForgotMsg"></div>
+
+            <h4>Edit Student (by Adm_no)</h4>
+            <div class="form-inline">
+                <input type="number" id="editStudentAdm" placeholder="Adm_no">
+                <input type="text" id="editStudentName" placeholder="Name">
+                <select id="editStudentClass">
+                    <option value="">Select Class</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>
+                <select id="editStudentSec">
+                    <option value="">Select Sec</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+                <input type="number" id="editStudentRoll" placeholder="Roll_no">
+                <input type="password" id="editStudentPass" placeholder="New Password (optional)">
+                <button onclick="editStudent()">Update</button>
+            </div>
+            <div id="editStudentMsg"></div>
+
+            <h4>Edit Admin (by Username)</h4>
+            <div class="form-inline">
+                <input type="text" id="editAdminUser" placeholder="Username">
+                <input type="text" id="editAdminName" placeholder="New Name">
+                <input type="text" id="editAdminNewUser" placeholder="New Username">
+                <input type="password" id="editAdminPass" placeholder="New Password (optional)">
+                <button onclick="editAdmin()">Update</button>
+            </div>
+            <div id="editAdminMsg"></div>
+
+            <h4>Student Forgot Password (use Master Key)</h4>
+            <div class="form-inline">
+                <input type="number" id="studentForgotAdm" placeholder="Adm_no">
+                <input type="text" id="studentForgotMaster" placeholder="Master Key">
+                <input type="password" id="studentForgotNew" placeholder="New Password">
+                <input type="password" id="studentForgotConfirm" placeholder="Confirm Password">
+                <button onclick="studentForgotPassword()">Reset</button>
+            </div>
+            <div id="studentForgotMsg"></div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- API Helpers ----------
+        const API_BASE = '/api';
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...options };
+            if (options.body) config.body = JSON.stringify(options.body);
+            const res = await fetch(url, config);
+            const data = await res.json();
+            return { res, data };
+        }
+
+        // ---------- Admin Info ----------
+        async function loadAdminInfo() {
+            try {
+                const { data } = await apiCall('/adetail', { method: 'GET' });
+                const a = data.adetail;
+                document.getElementById('adminInfo').innerHTML = `
+                    <div><strong>Name:</strong> ${a.Name}</div>
+                    <div><strong>Username:</strong> ${a.username}</div>
+                `;
+            } catch (e) { console.error(e); }
+        }
+
+        // ---------- Results ----------
+        let allResults = [];
+        async function loadResults() {
+            try {
+                const { res, data } = await apiCall('/adminresult', { method: 'GET' });
+                if (!res.ok) throw new Error('Unauthorized');
+                allResults = data.results || [];
+                applyResultFilters();
+            } catch (e) {
+                document.getElementById('resultsContainer').innerHTML = '<p>Failed to load results.</p>';
+            }
+        }
+
+        function applyResultFilters() {
+            const classFilter = document.getElementById('classFilter').value;
+            const secFilter = document.getElementById('secFilter').value;
+            const searchTerm = document.getElementById('resultSearch').value.toLowerCase().trim();
+            let filtered = allResults;
+            if (classFilter) filtered = filtered.filter(r => r.Class === parseInt(classFilter));
+            if (secFilter) filtered = filtered.filter(r => (r.student?.Sec || '').toUpperCase() === secFilter.toUpperCase());
+            if (searchTerm) {
+                filtered = filtered.filter(r => {
+                    const name = (r.student?.Name || '').toLowerCase();
+                    const adm = r.Adm_no ? String(r.Adm_no) : '';
+                    const roll = r.student?.Roll_no ? String(r.student.Roll_no) : '';
+                    return name.includes(searchTerm) || adm.includes(searchTerm) || roll.includes(searchTerm);
+                });
+            }
+            displayResults(filtered);
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById('resultsContainer');
+            if (!results || results.length === 0) {
+                container.innerHTML = '<p>No results match the current filters.</p>';
+                return;
+            }
+            let html = '';
+            results.forEach(r => {
+                const isReleased = r.resultsReleased || false;
+                html += `
+                    <div class="result-item">
+                        <strong>${r.student?.Name || 'N/A'}</strong> (Adm: ${r.Adm_no}) 
+                        - Class ${r.Class} ${r.student?.Sec || ''} Roll ${r.student?.Roll_no || ''}
+                        <br>Score: ${r.correct}/${r.totalQuestions} (${r.percentage}%) 
+                        <span style="font-size:12px; color:#888;">${new Date(r.submittedAt).toLocaleString()}</span>
+                        <br><span style="font-size:13px;">Mistakes: ${r.mistakes ? r.mistakes.length : 0}</span>
+                        <div style="margin-top:6px;">
+                            <button class="btn-edit" onclick="allowRetest(${r.Adm_no})">Reset</button>
+                            <button class="btn-edit" onclick="releaseSingleResult(${r.Adm_no}, ${!isReleased})">
+                                ${isReleased ? 'Hide Result' : 'Release Result'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        document.getElementById('classFilter').addEventListener('change', applyResultFilters);
+        document.getElementById('secFilter').addEventListener('change', applyResultFilters);
+        document.getElementById('resultSearch').addEventListener('input', applyResultFilters);
+
+        function exportExcel() {
+            const classVal = document.getElementById('classFilter').value;
+            const secVal = document.getElementById('secFilter').value;
+            let url = '/api/adminresult/export-excel';
+            const params = new URLSearchParams();
+            if (classVal) params.append('class', classVal);
+            if (secVal) params.append('section', secVal);
+            if (params.toString()) url += '?' + params.toString();
+            window.open(url, '_blank');
+        }
+
+        // ---------- Individual Reset (uses backend allow-retest which deletes both) ----------
+        async function allowRetest(Adm_no) {
+            if (!confirm(`Reset everything for Adm_no ${Adm_no}? This will delete the result AND the test attempt.`)) return;
+            try {
+                const { res, data } = await apiCall('/adminresult/allow-retest', {
+                    method: 'POST',
+                    body: { Adm_no }
+                });
+                if (res.ok) {
+                    alert(data.message || 'Reset successful! Student can now retake the test.');
+                    loadResults();
+                } else {
+                    alert(data.message || 'Failed to reset.');
+                }
+            } catch (e) {
+                console.error('Reset error:', e);
+                alert('An error occurred during reset.');
+            }
+        }
+
+        async function releaseSingleResult(Adm_no, release = true) {
+            const { res } = await apiCall('/adminresult/release', { method: 'POST', body: { adm_no: Adm_no, release } });
+            if (res.ok) { alert('Result released/hidden successfully'); loadResults(); } else alert('Failed');
+        }
+
+        async function releaseResults(classNum, release = true) {
+            if (!classNum) return alert('Select a class');
+            const { res } = await apiCall('/adminresult/release', { method: 'POST', body: { class: parseInt(classNum), release } });
+            if (res.ok) {
+                alert(`Results ${release ? 'released' : 'hidden'} for class ${classNum}`);
+                loadResults();
+            } else alert('Failed');
+        }
+
+        // ---------- Bulk Reset: calls combined endpoint that deletes both results & attempts ----------
+        async function resetResults() {
+            const classVal = document.getElementById('resetClassSelect').value;
+            const secVal = document.getElementById('resetSecSelect').value;
+            const msgDiv = document.getElementById('resetResultMsg');
+
+            let confirmMsg = 'Are you sure you want to RESET (delete) all results AND test attempts';
+            if (classVal) confirmMsg += ` for Class ${classVal}`;
+            if (secVal) confirmMsg += ` Section ${secVal}`;
+            if (!classVal && !secVal) confirmMsg += ' for ALL students';
+            confirmMsg += '? This action cannot be undone.';
+            if (!confirm(confirmMsg)) return;
+
+            msgDiv.innerHTML = 'Resetting...';
+            const params = new URLSearchParams();
+            if (classVal) params.append('class', classVal);
+            if (secVal) params.append('section', secVal);
+            const url = `/adminresult/reset-all-with-attempts${params.toString() ? '?' + params.toString() : ''}`;
+
+            try {
+                const { res, data } = await apiCall(url, { method: 'DELETE' });
+                if (res.ok) {
+                    msgDiv.innerHTML = `<span style="color:#38a169;">✅ ${data.message}</span>`;
+                    loadResults();
+                } else {
+                    msgDiv.innerHTML = `<span style="color:#e53e3e;">${data.message || 'Failed to reset.'}</span>`;
+                }
+            } catch (err) {
+                msgDiv.innerHTML = `<span style="color:#e53e3e;">Error: ${err.message}</span>`;
+            }
+        }
+
+        // ---------- Questions (unchanged) ----------
+        async function loadQuestions() {
+            const container = document.getElementById('questionsContainer');
+            try {
+                const { res, data } = await apiCall('/adminquestion/', { method: 'GET' });
+                if (!res.ok) { container.innerHTML = '<p>Failed to load questions.</p>'; return; }
+                const grouped = data.grouped || {};
+                let html = '';
+                for (const [cls, qs] of Object.entries(grouped)) {
+                    html += `<div class="class-group"><h4>Class ${cls}</h4>`;
+                    qs.forEach(q => {
+                        html += `
+                            <div class="question-item" data-id="${q._id}">
+                                ${q.photo ? `<img src="${q.photo}" width="120" style="display:block;margin-bottom:10px;border-radius:8px;">` : ''}
+                                <strong>${q.question}</strong> (Options: ${q.options.join(', ')} | Correct: ${q.correct + 1})
+                                <div class="question-actions">
+                                    <button class="btn-edit" onclick="editQuestion('${q._id}')">Edit</button>
+                                    <button class="btn-delete" onclick="deleteQuestion('${q._id}')">Delete</button>
+                                </div>
+                                <div id="edit-${q._id}" style="display:none;" class="edit-form"></div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+                container.innerHTML = html;
+            } catch (e) { container.innerHTML = '<p>Error loading questions.</p>'; }
+        }
+
+        async function deleteQuestion(id) {
+            if (!confirm('Delete this question?')) return;
+            const { res } = await apiCall(`/adminquestion/deletequestion/${id}`, { method: 'DELETE' });
+            if (res.ok) loadQuestions(); else alert('Failed to delete.');
+        }
+
+        async function deleteAllQuestions() {
+            const classVal = document.getElementById('deleteClassSelect').value;
+            const msgDiv = document.getElementById('deleteQuestionMsg');
+            if (!confirm(`Are you sure you want to delete ALL questions${classVal ? ' for Class ' + classVal : ''}? This action cannot be undone.`)) {
+                return;
+            }
+            msgDiv.innerHTML = 'Deleting...';
+            const url = `/adminquestion/delete-all${classVal ? '?class=' + classVal : ''}`;
+            try {
+                const { res, data } = await apiCall(url, { method: 'DELETE' });
+                if (res.ok) {
+                    msgDiv.innerHTML = `<span style="color:#38a169;">✅ ${data.message}</span>`;
+                    loadQuestions();
+                } else {
+                    msgDiv.innerHTML = `<span style="color:#e53e3e;">${data.message || 'Failed to delete.'}</span>`;
+                }
+            } catch (err) {
+                msgDiv.innerHTML = `<span style="color:#e53e3e;">Error: ${err.message}</span>`;
+            }
+        }
+
+        // Bulk upload functions (unchanged)
+        async function uploadBulkFile() {
+            const fileInput = document.getElementById('bulkFile');
+            const file = fileInput.files[0];
+            if (!file) return alert('Please select a file.');
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    let questions;
+                    const content = e.target.result;
+                    if (file.name.endsWith('.json')) {
+                        questions = JSON.parse(content);
+                    } else if (file.name.endsWith('.csv')) {
+                        questions = parseCSV(content);
+                    } else {
+                        return alert('Unsupported file format. Use .json or .csv.');
+                    }
+                    await sendBulkQuestions(questions);
+                } catch (err) {
+                    document.getElementById('bulkMessage').innerHTML = `<span style="color:#e53e3e;">Error parsing file: ${err.message}</span>`;
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim());
+            if (lines.length < 2) throw new Error('CSV must have a header row and at least one data row.');
+            const headers = lines[0].split(',').map(h => h.trim());
+            const questions = [];
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim());
+                if (values.length < 7) continue;
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    obj[h] = values[idx];
+                });
+                const options = [obj.opt1, obj.opt2, obj.opt3, obj.opt4].filter(o => o);
+                questions.push({
+                    Class: parseInt(obj.Class),
+                    question: obj.question,
+                    options: options,
+                    correct: parseInt(obj.correct)
+                });
+            }
+            return questions;
+        }
+
+        async function uploadBulkPaste() {
+            const paste = document.getElementById('bulkPaste').value.trim();
+            if (!paste) return alert('Please paste JSON data.');
+            try {
+                const questions = JSON.parse(paste);
+                await sendBulkQuestions(questions);
+            } catch (err) {
+                document.getElementById('bulkMessage').innerHTML = `<span style="color:#e53e3e;">Invalid JSON: ${err.message}</span>`;
+            }
+        }
+
+        async function sendBulkQuestions(questions) {
+            if (!Array.isArray(questions) || questions.length === 0) {
+                document.getElementById('bulkMessage').innerHTML = `<span style="color:#e53e3e;">Please provide a non-empty array.</span>`;
+                return;
+            }
+            document.getElementById('bulkMessage').innerHTML = 'Uploading...';
+            const { res, data } = await apiCall('/adminquestion/bulk-add', {
+                method: 'POST',
+                body: { questions }
+            });
+            if (res.ok) {
+                document.getElementById('bulkMessage').innerHTML = `<span style="color:#38a169;">✅ ${data.message}</span>`;
+                loadQuestions();
+                document.getElementById('bulkFile').value = '';
+                document.getElementById('bulkPaste').value = '';
+            } else {
+                let msg = data.message || 'Upload failed.';
+                if (data.errors) {
+                    msg += '<br><ul style="text-align:left; margin-top:5px;">';
+                    data.errors.forEach(e => { msg += `<li style="color:#e53e3e;">${e}</li>`; });
+                    msg += '</ul>';
+                }
+                document.getElementById('bulkMessage').innerHTML = `<span style="color:#e53e3e;">${msg}</span>`;
+            }
+        }
+
+        // Edit question functions (unchanged)
+        function editQuestion(id) {
+            const editDiv = document.getElementById(`edit-${id}`);
+            if (editDiv.style.display === 'block') { editDiv.style.display = 'none'; return; }
+            apiCall('/adminquestion/', { method: 'GET' }).then(({ data }) => {
+                const all = data.grouped || {};
+                let q = null;
+                for (const cls of Object.keys(all)) {
+                    const found = all[cls].find(qq => qq._id === id);
+                    if (found) { q = found; break; }
+                }
+                if (!q) { alert('Question not found.'); return; }
+                const optValues = q.options;
+                editDiv.innerHTML = `
+                    <div class="form-inline">
+                        <select id="editClass-${id}">
+                            <option value="9" ${q.Class == 9 ? 'selected' : ''}>9</option>
+                            <option value="10" ${q.Class == 10 ? 'selected' : ''}>10</option>
+                            <option value="11" ${q.Class == 11 ? 'selected' : ''}>11</option>
+                            <option value="12" ${q.Class == 12 ? 'selected' : ''}>12</option>
+                        </select>
+                        <input type="text" id="editText-${id}" value="${q.question}">
+                        <input type="text" id="editOpt1-${id}" placeholder="Option 1" value="${optValues[0] || ''}">
+                        <input type="text" id="editOpt2-${id}" placeholder="Option 2" value="${optValues[1] || ''}">
+                        <input type="text" id="editOpt3-${id}" placeholder="Option 3" value="${optValues[2] || ''}">
+                        <input type="text" id="editOpt4-${id}" placeholder="Option 4" value="${optValues[3] || ''}">
+                        <select id="editCorrect-${id}">
+                            <option value="1" ${q.correct === 0 ? 'selected' : ''}>1</option>
+                            <option value="2" ${q.correct === 1 ? 'selected' : ''}>2</option>
+                            <option value="3" ${q.correct === 2 ? 'selected' : ''}>3</option>
+                            <option value="4" ${q.correct === 3 ? 'selected' : ''}>4</option>
+                        </select>
+                        <input type="file" id="editPhoto-${id}" accept=".jpg,.jpeg,.png,.webp">
+                        <button onclick="saveQuestion('${id}')">Save</button>
+                        <button onclick="document.getElementById('edit-${id}').style.display='none'">Cancel</button>
+                    </div>
+                `;
+                editDiv.style.display = 'block';
+            });
+        }
+
+        async function saveQuestion(id) {
+            const Class = parseInt(document.getElementById(`editClass-${id}`).value);
+            const question = document.getElementById(`editText-${id}`).value.trim();
+            const opt1 = document.getElementById(`editOpt1-${id}`).value.trim();
+            const opt2 = document.getElementById(`editOpt2-${id}`).value.trim();
+            const opt3 = document.getElementById(`editOpt3-${id}`).value.trim();
+            const opt4 = document.getElementById(`editOpt4-${id}`).value.trim();
+            const correctVal = parseInt(document.getElementById(`editCorrect-${id}`).value) - 1;
+            const photo = document.getElementById(`editPhoto-${id}`).files[0];
+            if (!question || !opt1 || !opt2 || !opt3 || !opt4 || isNaN(correctVal) || correctVal < 0 || correctVal > 3) {
+                return alert('Please fill all options and select a correct answer.');
+            }
+            const options = [opt1, opt2, opt3, opt4];
+            const formData = new FormData();
+            formData.append("Class", Class);
+            formData.append("question", question);
+            formData.append("options", JSON.stringify(options));
+            formData.append("correct", correctVal);
+            if (photo) formData.append("photo", photo);
+            try {
+                const res = await fetch(`/api/adminquestion/savequestion/${id}`, { method: "PUT", credentials: "include", body: formData });
+                const data = await res.json();
+                if (!res.ok) return alert(data.message);
+                alert("Question Updated");
+                loadQuestions();
+            } catch (e) { alert("Update Failed"); }
+        }
+
+        document.getElementById('addQuestionBtn').addEventListener('click', async () => {
+            const Class = parseInt(document.getElementById('qClass').value);
+            const question = document.getElementById('qText').value.trim();
+            const opt1 = document.getElementById('qOpt1').value.trim();
+            const opt2 = document.getElementById('qOpt2').value.trim();
+            const opt3 = document.getElementById('qOpt3').value.trim();
+            const opt4 = document.getElementById('qOpt4').value.trim();
+            const correctVal = parseInt(document.getElementById('qCorrect').value) - 1;
+            const photo = document.getElementById('qPhoto').files[0];
+            if (!question || !opt1 || !opt2 || !opt3 || !opt4 || isNaN(correctVal) || correctVal < 0 || correctVal > 3) {
+                return alert('Please fill all options and select a correct answer.');
+            }
+            const options = [opt1, opt2, opt3, opt4];
+            const formData = new FormData();
+            formData.append("Class", Class);
+            formData.append("question", question);
+            formData.append("options", JSON.stringify(options));
+            formData.append("correct", correctVal);
+            if (photo) formData.append("photo", photo);
+            try {
+                const res = await fetch("/api/adminquestion/addquestion", { method: "POST", credentials: "include", body: formData });
+                const data = await res.json();
+                if (!res.ok) return alert(data.message);
+                alert("Question Added");
+                loadQuestions();
+            } catch (e) { alert("Failed"); }
+        });
+
+        // ---------- Test Control ----------
+        async function loadTestControls() {
+            const container = document.getElementById('testControls');
+            try {
+                const { res, data } = await apiCall('/admin/test-control', { method: 'GET' });
+                if (!res.ok) { container.innerHTML = 'Failed to load.'; return; }
+                const controlsMap = {};
+                (data.controls || []).forEach(c => { controlsMap[c.class] = c; });
+                let html = '';
+                for (let cls = 9; cls <= 12; cls++) {
+                    const control = controlsMap[cls] || { isActive: false, durationMinutes: 30 };
+                    html += `
+                        <div class="test-control-row" style="display:flex; align-items:center; gap:15px; padding:12px 0; border-bottom:1px solid #e2e8f0;">
+                            <strong style="width:80px;">Class ${cls}</strong>
+                            <button class="${control.isActive ? 'btn-active' : 'btn-inactive'}" 
+                                    onclick="toggleTest(${cls}, ${!control.isActive})" 
+                                    style="padding:6px 20px; border:none; border-radius:30px; cursor:pointer;">
+                                ${control.isActive ? '🟢 Active' : '🔴 Inactive'}
+                            </button>
+                                                        <label style="font-size:14px;">Duration (min):</label>
+                            <input type="number" id="duration-${cls}" value="${control.durationMinutes || 30}" 
+                                   min="1" max="120" style="width:70px; padding:6px; border:1px solid #e2e8f0; border-radius:8px;">
+                            <button onclick="updateTestDuration(${cls})" 
+                                    style="padding:6px 16px; background:#4f8cf7; color:#fff; border:none; border-radius:30px; cursor:pointer;">
+                                Update Timer
+                            </button>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+            } catch (e) { container.innerHTML = 'Error loading.'; console.error(e); }
+        }
+
+        async function toggleTest(classNum, enable) {
+            const durationInput = document.getElementById(`duration-${classNum}`);
+            const duration = parseInt(durationInput.value) || 30;
+            const { res } = await apiCall('/admin/test-control', { method: 'POST', body: { class: classNum, isActive: enable, durationMinutes: duration } });
+            if (res.ok) loadTestControls(); else alert('Failed to toggle.');
+        }
+
+        async function updateTestDuration(classNum) {
+            const durationInput = document.getElementById(`duration-${classNum}`);
+            const duration = parseInt(durationInput.value);
+            if (!duration || duration < 1 || duration > 120) {
+                alert('Please enter a valid duration (1-120 minutes).');
+                return;
+            }
+            const { res } = await apiCall('/admin/test-control', { method: 'POST', body: { class: classNum, durationMinutes: duration } });
+            if (res.ok) { alert('Timer updated successfully.'); loadTestControls(); } else alert('Failed to update timer.');
+        }
+
+        // ---------- Study Material ----------
+        async function loadStudyMaterials() {
+            const container = document.getElementById('studyMaterialList');
+            try {
+                const { res, data } = await apiCall('/admin/study-material', { method: 'GET' });
+                if (!res.ok) { container.innerHTML = 'Failed to load.'; return; }
+                const materials = data.materials || [];
+                container.innerHTML = materials.map(m => `
+                    <div class="material-item">
+                        <strong>${m.fileName}</strong> (Class ${m.class}) 
+                        - ${m.enabled ? '✅' : '❌'}
+                        <button class="btn-edit" onclick="toggleMaterial('${m._id}')">Toggle</button>
+                        <button class="btn-delete" onclick="deleteMaterial('${m._id}')">Delete</button>
+                        <a href="${m.fileUrl}" target="_blank">View</a>
+                    </div>
+                `).join('');
+            } catch (e) { container.innerHTML = 'Error loading.'; }
+        }
+
+        async function uploadStudyMaterial() {
+            const fileName = document.getElementById('smFileName').value.trim();
+            const classNum = document.getElementById('smClass').value;
+            const fileInput = document.getElementById('smFile');
+            if (!fileName || !classNum || !fileInput.files.length) return alert('Fill all fields');
+            const formData = new FormData();
+            formData.append('fileName', fileName);
+            formData.append('class', classNum);
+            formData.append('file', fileInput.files[0]);
+            const res = await fetch('/api/admin/study-material', { method: 'POST', credentials: 'include', body: formData });
+            if (res.ok) { alert('Uploaded'); loadStudyMaterials(); } else alert('Failed');
+        }
+
+        async function toggleMaterial(id) {
+            const { res } = await apiCall(`/admin/study-material/${id}/toggle`, { method: 'PUT' });
+            if (res.ok) loadStudyMaterials(); else alert('Failed');
+        }
+
+        async function deleteMaterial(id) {
+            if (!confirm('Delete this material?')) return;
+            const { res } = await apiCall(`/admin/study-material/${id}`, { method: 'DELETE' });
+            if (res.ok) loadStudyMaterials(); else alert('Failed');
+        }
+
+        // ---------- Users ----------
+        let allStudents = [];
+        let allAdmins = [];
+
+        async function loadAllUsers() {
+            const container = document.getElementById('userCards');
+            try {
+                const { res, data } = await apiCall('/admin/users/all-users', { method: 'GET' });
+                if (!res.ok) { container.innerHTML = 'Failed to load.'; return; }
+                allStudents = data.students || [];
+                allAdmins = data.admins || [];
+                applyUserFilter();
+            } catch (e) { container.innerHTML = 'Error loading.'; }
+        }
+
+        function applyUserFilter() {
+            const classFilter = document.getElementById('userClassFilter').value;
+            const secFilter = document.getElementById('userSecFilter').value;
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase().trim();
+
+            let filteredStudents = allStudents;
+            let filteredAdmins = allAdmins;
+
+            if (classFilter) {
+                filteredStudents = filteredStudents.filter(s => s.Class === parseInt(classFilter));
+            }
+            if (secFilter) {
+                filteredStudents = filteredStudents.filter(s => (s.Sec || '').toUpperCase() === secFilter.toUpperCase());
+            }
+            if (searchTerm) {
+                filteredStudents = filteredStudents.filter(s => {
+                    const name = (s.Name || '').toLowerCase();
+                    const adm = s.Adm_no ? String(s.Adm_no) : '';
+                    const roll = s.Roll_no ? String(s.Roll_no) : '';
+                    return name.includes(searchTerm) || adm.includes(searchTerm) || roll.includes(searchTerm);
+                });
+                filteredAdmins = allAdmins.filter(a => (a.Name || '').toLowerCase().includes(searchTerm));
+            }
+
+            filteredStudents.sort((a, b) => {
+                if (a.Class !== b.Class) return a.Class - b.Class;
+                if ((a.Sec || '') !== (b.Sec || '')) return (a.Sec || '').localeCompare(b.Sec || '');
+                return (a.Roll_no || 0) - (b.Roll_no || 0);
+            });
+
+            displayUsers(filteredStudents, filteredAdmins);
+        }
+
+        function displayUsers(students, admins) {
+            const container = document.getElementById('userCards');
+            let html = '<h4>👨‍🎓 Students</h4>';
+            if (students && students.length) {
+                students.forEach(s => {
+                    html += `<div class="user-list-item">
+                        <strong>${s.Name}</strong> | Adm: ${s.Adm_no} | Class ${s.Class} | Sec ${s.Sec || ''} | Roll ${s.Roll_no}
+                    </div>`;
+                });
+            } else {
+                html += '<p>No students match the filters.</p>';
+            }
+            html += '<h4 style="margin-top:20px;">👤 Admins</h4>';
+            if (admins && admins.length) {
+                admins.forEach(a => {
+                    html += `<div class="user-list-item">
+                        <strong>${a.Name}</strong> | Username: ${a.username}
+                    </div>`;
+                });
+            } else {
+                html += '<p>No admins match the search.</p>';
+            }
+            container.innerHTML = html;
+        }
+
+        document.getElementById('userClassFilter').addEventListener('change', applyUserFilter);
+        document.getElementById('userSecFilter').addEventListener('change', applyUserFilter);
+        document.getElementById('userSearch').addEventListener('input', applyUserFilter);
+
+        // ---------- Settings Functions ----------
+        async function changeAdminPassword() {
+            const current = document.getElementById('adminCurrPass').value;
+            const newPass = document.getElementById('adminNewPass').value;
+            const confirm = document.getElementById('adminConfirmPass').value;
+            if (newPass !== confirm) return alert('Passwords do not match');
+            const { res, data } = await apiCall('/admin/users/change-password', {
+                method: 'POST',
+                body: { currentPassword: current, newPassword: newPass, confirmNewPassword: confirm }
+            });
+            document.getElementById('adminPassMsg').textContent = data.message || (res.ok ? 'Changed' : 'Failed');
+        }
+
+        async function adminForgotPassword() {
+            const username = document.getElementById('adminForgotUser').value;
+            const master = document.getElementById('adminForgotMaster').value;
+            const newPass = document.getElementById('adminForgotNew').value;
+            const confirm = document.getElementById('adminForgotConfirm').value;
+            if (newPass !== confirm) return alert('Passwords do not match');
+            const { res, data } = await apiCall('/admin/users/forgot-password-admin', {
+                method: 'POST',
+                body: { username, masterKey: master, newPassword: newPass, confirmNewPassword: confirm }
+            });
+            document.getElementById('adminForgotMsg').textContent = data.message || (res.ok ? 'Reset' : 'Failed');
+        }
+
+        async function studentForgotPassword() {
+            const adm = parseInt(document.getElementById('studentForgotAdm').value);
+            const master = document.getElementById('studentForgotMaster').value;
+            const newPass = document.getElementById('studentForgotNew').value;
+            const confirm = document.getElementById('studentForgotConfirm').value;
+            if (newPass !== confirm) return alert('Passwords do not match');
+            const { res, data } = await apiCall('/admin/users/forgot-password-student', {
+                method: 'POST',
+                body: { adm_no: adm, masterKey: master, newPassword: newPass, confirmNewPassword: confirm }
+            });
+            document.getElementById('studentForgotMsg').textContent = data.message || (res.ok ? 'Reset' : 'Failed');
+        }
+
+        async function editStudent() {
+            const adm = parseInt(document.getElementById('editStudentAdm').value);
+            const name = document.getElementById('editStudentName').value.trim();
+            const cls = document.getElementById('editStudentClass').value;
+            const sec = document.getElementById('editStudentSec').value;
+            const roll = parseInt(document.getElementById('editStudentRoll').value) || undefined;
+            const pass = document.getElementById('editStudentPass').value;
+            if (!adm) return alert('Adm_no is required');
+            const body = { adm_no: adm };
+            if (name) body.Name = name;
+            if (cls) body.Class = parseInt(cls);
+            if (sec) body.Sec = sec;
+            if (roll) body.Roll_no = roll;
+            if (pass) body.password = pass;
+            const { res, data } = await apiCall('/admin/users/edit-student', { method: 'PUT', body });
+            document.getElementById('editStudentMsg').textContent = data.message || (res.ok ? 'Updated' : 'Failed');
+        }
+
+        async function editAdmin() {
+            const username = document.getElementById('editAdminUser').value.trim();
+            const newName = document.getElementById('editAdminName').value.trim();
+            const newUser = document.getElementById('editAdminNewUser').value.trim();
+            const pass = document.getElementById('editAdminPass').value;
+            if (!username) return alert('Username is required');
+            const body = { username };
+            if (newName) body.Name = newName;
+            if (newUser) body.newUsername = newUser;
+            if (pass) body.password = pass;
+            const { res, data } = await apiCall('/admin/users/edit-admin', { method: 'PUT', body });
+            document.getElementById('editAdminMsg').textContent = data.message || (res.ok ? 'Updated' : 'Failed');
+        }
+
+        // ---------- Navigation ----------
+        document.getElementById('showResults').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('resultsSection').style.display = 'block';
+            loadResults();
+        });
+        document.getElementById('showQuestions').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('questionsSection').style.display = 'block';
+            loadQuestions();
+        });
+        document.getElementById('showTestControl').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('testControlSection').style.display = 'block';
+            loadTestControls();
+        });
+        document.getElementById('showStudyMaterial').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('studyMaterialSection').style.display = 'block';
+            loadStudyMaterials();
+        });
+        document.getElementById('showUsers').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('usersSection').style.display = 'block';
+            loadAllUsers();
+        });
+        document.getElementById('showSettings').addEventListener('click', () => {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('settingsSection').style.display = 'block';
+        });
+        document.getElementById('adminleaderboard').addEventListener('click', () => {
+            window.location.href = '/adminleaderboard';
+        });
+        document.getElementById('adminlive').addEventListener('click', () => {
+            window.location.href = '/adminlive';
+        });
+
+        // ---------- Logout ----------
+        document.getElementById('adminLogout').addEventListener('click', async () => {
+            await apiCall('/adminauth/logout', { method: 'POST' }).catch(() => { });
+            window.location.href = '/';
+        });
+
+        // ---------- Init ----------
+        loadAdminInfo();
+        loadResults();
+    </script>
+</body>
+
+</html> -->

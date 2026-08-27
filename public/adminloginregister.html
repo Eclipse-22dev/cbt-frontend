@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login / Register</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        /* (copy the exact styles from your adminlogin,register.html – I'll include them in the final answer) */
+        @import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: inherit;
+        }
+
+        html {
+            font-family: "Montserrat", sans-serif;
+            height: 100%;
+            font-size: 65.2%;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            font-weight: 400;
+        }
+
+        body {
+            height: 100%;
+            background: #e9ebee;
+            color: #1d2129;
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            justify-content: center;
+            perspective: 1500px;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 3.5em;
+            text-align: center;
+        }
+
+        form input {
+            background: #eee;
+            border: none;
+            padding: 12px 15px;
+            margin: 8px 0;
+            width: 100%;
+            font-size: 1.4em;
+        }
+
+        span {
+            color: #333;
+            font-size: 1.4em;
+            display: inline-block;
+            margin: 15px auto;
+            font-weight: 100;
+        }
+
+        span.remember {
+            float: left;
+        }
+
+        span.remember::before {
+            content: "";
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            border: 2px solid #999;
+            vertical-align: top;
+            margin-right: 4px;
+        }
+
+        span.forget {
+            float: right;
+        }
+
+        span.clearfix {
+            clear: both;
+            display: table;
+        }
+
+        span.loginwith {
+            display: block;
+            width: 100%;
+            margin-top: 1em;
+            white-space: nowrap;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        span.loginwith::before {
+            content: "";
+            display: inline-block;
+            width: 42%;
+            height: 1px;
+            background: #aaa;
+            vertical-align: middle;
+            margin-right: 5%;
+        }
+
+        span.loginwith::after {
+            content: "";
+            display: inline-block;
+            width: 45%;
+            height: 1px;
+            background: #aaa;
+            vertical-align: middle;
+            margin-left: 5%;
+        }
+
+        span.copy {
+            display: block;
+            position: absolute;
+            bottom: 0;
+            font-size: 1em;
+        }
+
+        button {
+            display: block;
+            margin: 1em auto;
+            border-radius: 40px;
+            border: 1px solid #ff4b2b;
+            background: #ff4b2b;
+            color: #fff;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 0.8em 2em;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: transform 80ms ease-in;
+        }
+
+        button:hover {
+            cursor: pointer;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:focus {
+            outline: none;
+        }
+
+        #container {
+            width: 95%;
+            max-width: 800px;
+            height: 500px;
+            position: relative;
+            border-radius: 20px;
+            box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.1), 0 10px 10px -10px rgba(0, 0, 0, 0.02);
+            transform-style: preserve-3d;
+        }
+
+        #container>div {
+            position: absolute;
+            width: 50%;
+            min-width: 350px;
+            height: 100%;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content {
+            width: 100%;
+            padding: 2em 4em;
+            text-align: center;
+        }
+
+        .content p {
+            font-size: 1.4em;
+        }
+
+        .login {
+            left: 0;
+            background: #fafafa;
+            border-radius: 20px 0 0 20px;
+        }
+
+        .login button {
+            border-radius: 0px;
+            width: 100%;
+        }
+
+        .login i {
+            margin: 1em;
+            stroke: #999;
+            font-size: 20px;
+        }
+
+        .register {
+            right: 0;
+            z-index: 1;
+            border-radius: 0 20px 20px 0;
+            background: #fafafa;
+        }
+
+        .register button {
+            border-radius: 0px;
+            width: 100%;
+        }
+
+        .register i {
+            margin: 1em;
+            stroke: #999;
+            font-size: 20px;
+        }
+
+        .page {
+            right: 0;
+            color: white;
+            border-radius: 0 20px 20px 0;
+            transform-origin: left center;
+            transition: animation 1s linear;
+        }
+
+        .page button {
+            border-color: #fff;
+            background: transparent;
+        }
+
+        .page p {
+            margin: 2em auto;
+        }
+
+        .front {
+            background: linear-gradient(-25deg, #ffcf00 0%, #fc4f4f 100%) no-repeat 0 0/200%;
+            z-index: 3;
+        }
+
+        .back {
+            background: linear-gradient(135deg, #fc4f4f 0%, #ffcf00 100%) no-repeat 0 0/200%;
+            z-index: 2;
+        }
+
+        .back .content {
+            transform: rotateY(180deg);
+        }
+
+        .active .front {
+            animation: rot-front 0.6s ease-in-out normal forwards;
+        }
+
+        .active .back {
+            animation: rot-back 0.6s ease-in-out normal forwards;
+        }
+
+        .close .front {
+            animation: close-rot-front 0.6s ease-in-out normal forwards;
+        }
+
+        .close .back {
+            animation: close-rot-back 0.6s ease-in-out normal forwards;
+        }
+
+        @keyframes rot-front {
+            from {
+                transform: translateZ(2px) rotateY(0deg);
+            }
+
+            to {
+                transform: translateZ(1px) rotateY(-180deg);
+            }
+        }
+
+        @keyframes close-rot-front {
+            from {
+                transform: translateZ(1px) rotateY(-180deg);
+            }
+
+            to {
+                transform: translateZ(2px) rotateY(0deg);
+            }
+        }
+
+        @keyframes rot-back {
+            from {
+                transform: translateZ(1px) rotateY(0deg);
+            }
+
+            to {
+                transform: translateZ(2px) rotateY(-180deg);
+            }
+        }
+
+        @keyframes close-rot-back {
+            from {
+                transform: translateZ(2px) rotateY(-180deg);
+            }
+
+            to {
+                transform: translateZ(1px) rotateY(0deg);
+            }
+        }
+
+        .active .register .content {
+            animation: show 0.7s ease-in-out normal forwards;
+        }
+
+        .close .register .content {
+            animation: hide 0.7s ease-in-out normal forwards;
+        }
+
+        .active .login .content {
+            animation: hide 0.7s ease-in-out normal forwards;
+        }
+
+        .close .login .content {
+            animation: show 0.7s ease-in-out normal forwards;
+        }
+
+        @keyframes show {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 0.99;
+                transform: scale(0.99);
+            }
+        }
+
+        @keyframes hide {
+            from {
+                opacity: 0.99;
+                transform: scale(0.99);
+            }
+
+            to {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+        }
+
+        .userIcon {
+            font-size: 25px;
+        }
+
+        .bracketIcon {
+            font-size: 25px;
+        }
+
+        .error-msg {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .success-msg {
+            color: #38a169;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="container">
+        <!-- Login -->
+        <div class="login">
+            <div class="content">
+                <h1>Admin Log In</h1>
+                <form id="adminLoginForm">
+                    <input type="text" id="adminLoginUsername" placeholder="Username or Name" />
+                    <input type="password" id="adminLoginPassword" placeholder="Password" />
+                    <button type="submit">Log In</button>
+                    <div id="adminLoginError" class="error-msg"></div>
+                </form>
+                <span class="copy">&copy 2026</span>
+            </div>
+        </div>
+
+        <!-- Front Page -->
+        <div class="page front">
+            <div class="content">
+                <i class="fa-solid fa-user-plus userIcon"></i>
+                <h1>Hello, Admin</h1>
+                <p>Enter your personal details and start journey with us</p>
+                <button id="adminRegisterBtn">Register <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- Back Page -->
+        <div class="page back">
+            <div class="content">
+                <i class="fa-solid fa-right-to-bracket bracketIcon"></i>
+                <h1>Welcome Back!</h1>
+                <p>To keep connected please login with your info</p>
+                <button id="adminLoginBtn"><i class="fa-solid fa-arrow-left"></i> Log In</button>
+            </div>
+        </div>
+
+        <!-- Register -->
+        <div class="register">
+            <div class="content">
+                <h1>Admin Sign Up</h1>
+                <form id="adminRegisterForm">
+                    <input type="text" id="adminRegName" placeholder="Full Name" />
+                    <input type="text" id="adminRegUsername" placeholder="Username" />
+                    <input type="password" id="adminRegPassword" placeholder="Password" />
+                    <input type="password" id="adminRegConfirmPassword" placeholder="Confirm Password" />
+                    <input type="password" id="adminRegMasterKey" placeholder="Master Key" />
+                    <button type="submit">Register</button>
+                    <div id="adminRegisterError" class="error-msg"></div>
+                    <div id="adminRegisterSuccess" class="success-msg"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+                const container = document.getElementById('container');
+        document.getElementById('adminRegisterBtn').onclick = () => container.className = 'active';
+        document.getElementById('adminLoginBtn').onclick = () => container.className = 'close';
+
+        const API_BASE = '/api';
+
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = {
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            };
+            if (options.body) config.body = JSON.stringify(options.body);
+            const res = await fetch(url, config);
+            const data = await res.json();
+            return { res, data };
+        }
+
+        // Admin Login
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorEl = document.getElementById('adminLoginError');
+            errorEl.textContent = '';
+            const username = document.getElementById('adminLoginUsername').value.trim();
+            const password = document.getElementById('adminLoginPassword').value;
+            if (!username || !password) {
+                errorEl.textContent = 'Please fill all fields.';
+                return;
+            }
+            try {
+                const { res, data } = await apiCall('/adminauth/login', {
+                    method: 'POST',
+                    body: { username, password }
+                });
+                if (!res.ok) {
+                    errorEl.textContent = data.message || 'Login failed.';
+                    return;
+                }
+                window.location.href = '/admindashboard';
+            } catch (err) {
+                errorEl.textContent = 'Network error.';
+                console.error(err);
+            }
+        });
+
+        // Admin Register
+        document.getElementById('adminRegisterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorEl = document.getElementById('adminRegisterError');
+            const successEl = document.getElementById('adminRegisterSuccess');
+            errorEl.textContent = '';
+            successEl.textContent = '';
+
+            const Name = document.getElementById('adminRegName').value.trim();
+            const username = document.getElementById('adminRegUsername').value.trim();
+            const password = document.getElementById('adminRegPassword').value;
+            const confirmPassword = document.getElementById('adminRegConfirmPassword').value;
+            const masterKey = document.getElementById('adminRegMasterKey').value.trim();
+
+            if (!Name || !username || !password || !confirmPassword || !masterKey) {
+                errorEl.textContent = 'All fields are required.';
+                return;
+            }
+            if (password !== confirmPassword) {
+                errorEl.textContent = 'Passwords do not match.';
+                return;
+            }
+
+            try {
+                const { res, data } = await apiCall('/adminauth/register', {
+                    method: 'POST',
+                    body: { Name, username, password, confirmPassword, masterKey, role: 'admin' }
+                });
+                if (!res.ok) {
+                    errorEl.textContent = data.message || 'Registration failed.';
+                    return;
+                }
+                successEl.textContent = 'Registration successful! Redirecting...';
+                setTimeout(() => { window.location.href = '/admindashboard'; }, 1500);
+            } catch (err) {
+                errorEl.textContent = 'Network error.';
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+
+</html>
